@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import styles from './after-hours.module.css'
 import HeroIndex from '@/components/HeroIndex'
 import HeroTitle from '@/components/HeroTitle'
 import MemoryComparison from '@/components/MemoryComparison'
@@ -103,6 +104,17 @@ export default function Home() {
                 <a href="/building">Building</a>
                 <a href="/opensource">Open source</a>
               </p>
+              <a className={styles.afterHours} href="/music" id="after-hours">
+                <img src="/music-art/thumb.webp" width={64} height={64} alt="" loading="lazy" />
+                <span>
+                  <strong>After hours.</strong>
+                  <span>I make music as TAO HAI.</span>
+                </span>
+                <span className={styles.track}>Radio Edit <time dateTime="PT4M54S">04:54</time></span>
+                <svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M2 10h15m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.6" />
+                </svg>
+              </a>
             </div>
           </div>
         </section>

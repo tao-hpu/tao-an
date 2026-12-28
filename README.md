@@ -20,6 +20,13 @@ pnpm serve      # serve out/ locally
 - The home page introduces Tao An, features four papers (two on mobile) and
   links to a memory benchmark at `#explore`. About and News follow, with older
   news in a collapsible archive.
+- The After hours link in About opens `/music` in the same tab. The TAO HAI
+  pages in `app/music/` use their own navigation and typography. The Radio Edit
+  player uses a 90-second excerpt, a silent video and images in `public/music-art/`.
+  The player and lyrics open in English. “Show Chinese” adds translations to
+  the lyrics and both players without interrupting playback.
+  Lyric cues in `app/music/radio-edit/recording.json` are relative to the excerpt.
+  Keep full masters, private drafts and production settings outside this repo.
 - `app/research/` lists publications, patents and academic service. Entries in
   `publications.ts` supply the paper links, interactive notes, BibTeX and
   additional resources.
