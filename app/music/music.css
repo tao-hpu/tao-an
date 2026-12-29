@@ -165,6 +165,13 @@ html:has(.tao-music) { scroll-padding-top: 0; scroll-behavior: auto; background:
   background: #504f52;
   transition: transform 550ms cubic-bezier(.16,.8,.24,1);
 }
+/* Center the pair with the same 13% reveal as the album shelf. */
+.tao-music .platter.tucked {
+  transform: translateX(-34.5%);
+}
+.tao-music .platter.tucked + .sleeve {
+  transform: translateX(33.5%);
+}
 /* The sleeve is 55.56% wide. Hide the entire 54% disc before changing its label. */
 .tao-music .platter.swapping {
   transform: translateX(-84%);

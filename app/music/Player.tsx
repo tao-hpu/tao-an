@@ -56,22 +56,25 @@ function useReducedMotion() {
 type Motion = { turning: boolean; still: boolean }
 
 function Vinyl({ turning, still, cover }: Motion & { cover: string }) {
-  // Keep the outgoing label on the record until it is inside the sleeve.
-  const [shown, setShown] = useState(cover)
-  const swapping = !still && shown !== cover
+  // Until first playback the label can change while hidden in the sleeve.
+  const [shown, setShown] = useState<string | null>(null)
+  const tucked = shown === null && !turning
+  const label = shown ?? cover
+  const swapping = !still && label !== cover
   useEffect(() => {
-    if (still) {
+    if (tucked || shown === cover) return
+    if (shown === null || still) {
       setShown(cover)
       return
     }
-    if (shown === cover) return
+    // Hide the outgoing label before switching records.
     const timer = window.setTimeout(() => setShown(cover), 375)
     return () => window.clearTimeout(timer)
-  }, [cover, shown, still])
+  }, [cover, shown, still, tucked])
 
   return (
-    <div className={'platter' + (swapping ? ' swapping' : '')} aria-hidden="true">
-      <Disc key={shown} cover={shown} turning={turning && !swapping} still={still} swapping={swapping} />
+    <div className={'platter' + (tucked ? ' tucked' : swapping ? ' swapping' : '')} aria-hidden="true">
+      <Disc key={label} cover={label} turning={turning && !swapping} still={still} swapping={swapping} />
       <span className="spindle" />
     </div>
   )

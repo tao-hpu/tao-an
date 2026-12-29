@@ -25,7 +25,8 @@ pnpm serve      # serve out/ locally
   `/music/radio-edit`, `/music/she-did-the-rest` and `/music/a-little-louder` open
   the player with that track selected. Switching tracks updates the URL in place.
   Album and track details live in `app/music/perfectly-innocent/record.tsx`.
-  The sleeve shows the album cover and the vinyl label shows the selected song.
+  The record peeks out of the album sleeve until the first preview starts.
+  It slides out to reveal the selected song’s label and stays out on pause.
   The label, groove marks and TAO HAI engraving rotate together under fixed
   lighting. The spindle stays centered as the record slides into the sleeve.
   Covers and 90-second previews live in `public/music-art/`. RADIO EDIT includes
