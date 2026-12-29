@@ -4,7 +4,7 @@ import './music.css'
 export const metadata: Metadata = {
   title: { default: 'TAO HAI', template: '%s · TAO HAI' },
   authors: [{ name: 'TAO HAI' }],
-  keywords: ['TAO HAI', 'PERFECTLY INNOCENT', 'RADIO EDIT', 'SHE DID THE REST', 'electronic music'],
+  keywords: ['TAO HAI', 'PERFECTLY INNOCENT', 'RADIO EDIT', 'SHE DID THE REST', 'A LITTLE LOUDER', 'electronic music'],
   icons: { icon: '/music-art/thumb.webp' },
 }
 

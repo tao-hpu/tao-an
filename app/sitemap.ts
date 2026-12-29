@@ -20,6 +20,7 @@ const PAGES: { path: string; changeFrequency: 'weekly' | 'monthly'; priority: nu
   { path: '/music/perfectly-innocent', changeFrequency: 'monthly', priority: 0.6 },
   { path: '/music/radio-edit', changeFrequency: 'monthly', priority: 0.5 },
   { path: '/music/she-did-the-rest', changeFrequency: 'monthly', priority: 0.5 },
+  { path: '/music/a-little-louder', changeFrequency: 'monthly', priority: 0.5 },
 ]
 
 export default function sitemap(): MetadataRoute.Sitemap {

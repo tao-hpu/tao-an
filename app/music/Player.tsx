@@ -56,22 +56,25 @@ function useReducedMotion() {
 type Motion = { turning: boolean; still: boolean }
 
 function Vinyl({ turning, still, cover }: Motion & { cover: string }) {
-  // Keep the outgoing label on the record until it is inside the sleeve.
-  const [shown, setShown] = useState(cover)
-  const swapping = !still && shown !== cover
+  // Until first playback the label can change while hidden in the sleeve.
+  const [shown, setShown] = useState<string | null>(null)
+  const tucked = shown === null && !turning
+  const label = shown ?? cover
+  const swapping = !still && label !== cover
   useEffect(() => {
-    if (still) {
+    if (tucked || shown === cover) return
+    if (shown === null || still) {
       setShown(cover)
       return
     }
-    if (shown === cover) return
+    // Hide the outgoing label before switching records.
     const timer = window.setTimeout(() => setShown(cover), 375)
     return () => window.clearTimeout(timer)
-  }, [cover, shown, still])
+  }, [cover, shown, still, tucked])
 
   return (
-    <div className={'platter' + (swapping ? ' swapping' : '')} aria-hidden="true">
-      <Disc key={shown} cover={shown} turning={turning && !swapping} still={still} swapping={swapping} />
+    <div className={'platter' + (tucked ? ' tucked' : swapping ? ' swapping' : '')} aria-hidden="true">
+      <Disc key={label} cover={label} turning={turning && !swapping} still={still} swapping={swapping} />
       <span className="spindle" />
     </div>
   )
@@ -200,7 +203,7 @@ function Lyrics({ title, lines, previewStart, active, jump, bilingual, toggleChi
   title: string
   lines: Line[]
   previewStart: number
-  active: number
+  active: number | undefined
   jump: (seconds: number) => void
   bilingual: boolean
   toggleChinese: () => void
@@ -336,7 +339,8 @@ export default function Player({ album, initialTrack }: { album: Album; initialT
     document.title = nextSong.title + ' · TAO HAI'
   }
   const trackTime = time + previewStart
-  const current = preview.reduce((last, row) => row.at <= trackTime + .025 ? row : last, preview[0])
+  // An excerpt can start with an instrumental lead-in before the first lyric.
+  const current = preview.reduce<Line | undefined>((last, row) => row.at <= trackTime + .025 ? row : last, undefined)
   const chapter = chapters.reduce((last, row) => row.at <= time ? row : last)
   const cutTime = trackTime - cutStart
   const inCut = radioEditVideo && cutTime >= 0 && cutTime < cutLength
@@ -371,11 +375,11 @@ export default function Player({ album, initialTrack }: { album: Album; initialT
               <Vinyl turning={advancing} still={still} cover={song.cover} />
               <div className="sleeve">
                 <img alt={album.alt} width={1280} height={1280} src={album.cover} fetchPriority="high" />
-                {radioEditVideo && <CutVideo time={cutTime} playing={advancing} still={still} text={current.en} offset={trackTime - current.at} />}
+                {radioEditVideo && <CutVideo time={cutTime} playing={advancing} still={still} text={current?.en ?? ''} offset={trackTime - (current?.at ?? trackTime)} />}
               </div>
             </figure>
             <div className="caption" id="live-lyric">
-              {started || time > 0 ? <>
+              {current && (started || time > 0) ? <>
                 <p id="phrase">{current.en}</p>
                 {bilingual && <p id="zh" lang="zh-CN">{current.cn}</p>}
               </> : <p className="sleeve-line">{song.tagline}</p>}
@@ -430,7 +434,7 @@ export default function Player({ album, initialTrack }: { album: Album; initialT
           </div>
         </section>
         <Notes song={song} />
-        <Lyrics title={song.title} lines={lines} previewStart={previewStart} active={current.at} jump={jump} bilingual={bilingual} toggleChinese={() => setBilingual(value => !value)} />
+        <Lyrics title={song.title} lines={lines} previewStart={previewStart} active={current?.at} jump={jump} bilingual={bilingual} toggleChinese={() => setBilingual(value => !value)} />
       </main>
       <footer className="wrap flex"><a href="/music" className="mono" lang="en">← All albums</a><a href="#top">Back to top ↑</a></footer>
       <aside id="mini" aria-label="Preview controls" className={mini ? 'visible' : ''}>
@@ -438,8 +442,8 @@ export default function Player({ album, initialTrack }: { album: Album; initialT
           <div className="mini-playing">
             {playButton}
             <div className="mini-caption">
-              <span>{current.en}</span>
-              {bilingual && <span lang="zh-CN">{current.cn}</span>}
+              <span>{current?.en ?? song.title}</span>
+              {bilingual && current && <span lang="zh-CN">{current.cn}</span>}
             </div>
           </div>
           <div className="mini-timeline mono">
