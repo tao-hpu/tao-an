@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
 import { SITE_URL } from '@/lib/site'
 import ArtistMark from './ArtistMark'
+import { album } from './perfectly-innocent/record'
 
-const title = 'TAO HAI · Perfectly Innocent'
-const description = 'Good manners. Dirty mind. Listen to Radio Edit, the first single by TAO HAI.'
-const images = ['/music-art/perfectly-innocent.webp']
+const albums = [album]
+const title = 'Albums · TAO HAI'
+const description = 'Listen to TAO HAI’s albums, read the lyrics and explore the liner notes.'
+const images = [album.cover]
 
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -18,33 +20,34 @@ export default function MusicIndex() {
   return (
     <div className="catalog wrap">
       <header className="flex">
-        <a className="home-return" href="/#after-hours">← Back to Tao An</a>
         <ArtistMark />
+        <a className="home-return" href="/#after-hours">← Tao An</a>
       </header>
-      <main id="main" className="collection">
-        <figure>
-          <img src="/music-art/perfectly-innocent.webp" alt="TAO HAI at dusk, looking over his glass at a white sleeve." width={1280} height={1280} />
-        </figure>
-        <div className="catalog-side">
-          <h1>PERFECTLY<br /><span>INNOCENT</span></h1>
-          <p className="tagline">Good manners. Dirty mind.</p>
-          <ol aria-label="Tracks">
-            <li>
-              <a href="/music/radio-edit" className="album-track">
-                <span className="mono">01</span>
-                <img src="/music-art/thumb.webp" width={52} height={52} alt="" />
-                <span className="track-name">Radio Edit<small>Listen to the 90-second preview</small></span>
-                <time className="mono" dateTime="PT4M54S">04:54</time>
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7" /></svg>
+      <main id="main">
+        <h1 className="shelf-heading">Albums</h1>
+        <ul className="shelf">
+          {albums.map(record => (
+            <li key={record.slug}>
+              <a href={'/music/' + record.slug} className="album-link">
+                <div className="jacket">
+                  <div className="platter" aria-hidden="true"><div className="disc" /></div>
+                  <img src={record.cover} alt={record.alt} width={1280} height={1280} fetchPriority="high" />
+                </div>
+                <div className="jacket-info">
+                  <h2>{record.title}</h2>
+                  <p className="tagline">{record.tagline}</p>
+                  <div className="open-record">
+                    <span>Open album</span>
+                    <svg width="26" height="20" viewBox="0 0 26 20" fill="none" aria-hidden="true">
+                      <path d="M1 10h23m-8-8 8 8-8 8" stroke="currentColor" strokeWidth="1.8" />
+                    </svg>
+                    <small>{record.tracks.length} tracks</small>
+                  </div>
+                </div>
               </a>
             </li>
-            <li className="next-track">
-              <span className="mono">02</span>
-              <span>Who’s Cheating on Who?</span>
-              <small>In the studio</small>
-            </li>
-          </ol>
-        </div>
+          ))}
+        </ul>
       </main>
     </div>
   )

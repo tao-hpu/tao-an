@@ -105,12 +105,12 @@ export default function Home() {
                 <a href="/opensource">Open source</a>
               </p>
               <a className={styles.afterHours} href="/music" id="after-hours">
-                <img src="/music-art/thumb.webp" width={64} height={64} alt="" loading="lazy" />
+                <img src="/music-art/perfectly-innocent.webp" width={64} height={64} alt="" loading="lazy" />
                 <span>
                   <strong>After hours.</strong>
                   <span>I make music as TAO HAI.</span>
                 </span>
-                <span className={styles.track}>Radio Edit <time dateTime="PT4M54S">04:54</time></span>
+                <span className={styles.track}>PERFECTLY INNOCENT</span>
                 <svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                   <path d="M2 10h15m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.6" />
                 </svg>

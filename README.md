@@ -20,12 +20,24 @@ pnpm serve      # serve out/ locally
 - The home page introduces Tao An, features four papers (two on mobile) and
   links to a memory benchmark at `#explore`. About and News follow, with older
   news in a collapsible archive.
-- The After hours link in About opens `/music` in the same tab. The TAO HAI
-  pages in `app/music/` use their own navigation and typography. The Radio Edit
-  player uses a 90-second excerpt, a silent video and images in `public/music-art/`.
+- After hours in About opens the TAO HAI album shelf at `/music`.
+  `/music/perfectly-innocent` opens the album player. The original song links
+  `/music/radio-edit` and `/music/she-did-the-rest` open the same player with
+  that track selected. Changing tracks updates the URL without a page reload.
+  Album and track details live in `app/music/perfectly-innocent/record.tsx`.
+  The sleeve shows the album cover and the vinyl label shows the selected song.
+  Covers and 90-second previews live in `public/music-art/`. RADIO EDIT includes
+  a silent video. SHE DID THE REST uses the final 90 seconds of version Z
+  (01:32.760–03:02.760), the Room 419 cover and 74 timed bilingual lines.
+  The excerpt includes 30 lines and the original explicit lyric.
   The player and lyrics open in English. “Show Chinese” adds translations to
   the lyrics and both players without interrupting playback.
-  Lyric cues in `app/music/radio-edit/recording.json` are relative to the excerpt.
+  Scroll past the deck after starting a preview to see the bottom player.
+  Both waveforms seek within the same preview by click, drag or arrow keys.
+  In each `recording.json`, `lines[].at` and `previewStart` use seconds from
+  the start of the full track. Full lyrics shows all track times. Preview
+  subtracts `previewStart` for the player and shows only the playable lines.
+  Chapter buttons use seconds from the start of the excerpt.
   Keep full masters, private drafts and production settings outside this repo.
 - `app/research/` lists publications, patents and academic service. Entries in
   `publications.ts` supply the paper links, interactive notes, BibTeX and
