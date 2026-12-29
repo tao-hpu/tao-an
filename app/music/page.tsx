@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { SITE_URL } from '@/lib/site'
+import ArtistLinks from './ArtistLinks'
 import ArtistMark from './ArtistMark'
 import { album } from './perfectly-innocent/record'
 
@@ -24,7 +25,10 @@ export default function MusicIndex() {
         <a className="home-return" href="/#after-hours">← Tao An</a>
       </header>
       <main id="main">
-        <h1 className="shelf-heading">Albums</h1>
+        <div className="shelf-heading flex">
+          <h1>Albums</h1>
+          <ArtistLinks />
+        </div>
         <ul className="shelf">
           {albums.map(record => (
             <li key={record.slug}>

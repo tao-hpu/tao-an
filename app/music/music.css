@@ -489,6 +489,35 @@ html:has(.tao-music) { scroll-padding-top: 0; scroll-behavior: auto; background:
   color: var(--red);
   font-size: 14px;
 }
+/* Artist profiles stay available across track changes. */
+.tao-music .artist-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 clamp(16px,2vw,30px);
+  font-size: 14px;
+  font-weight: 550;
+}
+.tao-music .artist-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  white-space: nowrap;
+}
+.tao-music .artist-links svg {
+  color: var(--grey);
+  margin-left: -3px;
+}
+.tao-music .artist-links a:is(:hover,:focus-visible),
+.tao-music .artist-links a:is(:hover,:focus-visible) svg {
+  color: var(--red);
+}
+.tao-music .info .artist-links {
+  border-top: 1px solid var(--rule);
+  margin-top: clamp(18px,2vw,30px);
+  padding-top: 8px;
+}
 .tao-music .section {
   border-top: 1px solid var(--ink);
   padding: 48px 0 64px;
@@ -821,6 +850,9 @@ body:has(nextjs-portal) .tao-music:has(#mini.visible) { padding-bottom: calc(124
   font-size: clamp(16px,4.45vw,20px);
   margin-top: 5px;
 }
+.tao-music .artist-links { font-size: 13px; }
+.tao-music .artist-links a { gap: 5px; }
+.tao-music .artist-links img { width: 20px; }
 .tao-music .artwork { width: min(100%,60svh); margin-top: 26px; }
 .tao-music .caption {
   position: static;
@@ -949,7 +981,11 @@ body:has(nextjs-portal) .tao-music:has(#mini.visible) { padding-bottom: calc(124
 .tao-music .home-return { font-size: 16px; font-weight: 550; padding-block: 10px; }
 .tao-music .home-return:hover { color: var(--red); }
 .tao-music .shelf-heading {
-  margin-top: clamp(20px,2.1vw,32px);
+  margin-top: clamp(12px,1.6vw,24px);
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+.tao-music .shelf-heading h1 {
   font: 600 18px/1.3 "Helvetica Neue",Arial,sans-serif;
 }
 .tao-music .shelf { list-style: none; }
@@ -1009,10 +1045,13 @@ body:has(nextjs-portal) .tao-music:has(#mini.visible) { padding-bottom: calc(124
   .tao-music .album-link:is(:hover,:focus-visible) .platter { transform: translateX(10%); }
 }
 @media(max-width:770px) {
-  .tao-music .shelf-heading { font-size: 16px; }
+  .tao-music .shelf-heading h1 { font-size: 16px; }
   .tao-music .album-link { display: block; padding: 26px 0 46px; }
   .tao-music .jacket { width: min(78%,39svh); margin: 0 auto 40px; left: -4%; }
   .tao-music .jacket-info h2 { font-size: 10.8cqw; }
   .tao-music .jacket-info .tagline { margin-top: 9px; }
   .tao-music .open-record { margin-top: 23px; padding-top: 13px; }
+}
+@media(max-width:350px) {
+  .tao-music .shelf-heading .artist-links svg { display: none; }
 }

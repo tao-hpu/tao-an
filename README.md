@@ -24,6 +24,8 @@ pnpm serve      # serve out/ locally
   `/music/perfectly-innocent` opens the album player. Direct links to
   `/music/radio-edit`, `/music/she-did-the-rest` and `/music/a-little-louder` open
   the player with that track selected. Switching tracks updates the URL in place.
+  The shelf and player share TAO HAI’s QQ Music and Qishui Music profile
+  links in `app/music/ArtistLinks.tsx`. Both open in a new tab.
   Album and track details live in `app/music/perfectly-innocent/record.tsx`.
   The record peeks out of the album sleeve until the first preview starts.
   It slides out to reveal the selected song’s label and stays out on pause.
