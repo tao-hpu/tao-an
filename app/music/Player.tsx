@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
+import ArtistLinks from './ArtistLinks'
 import ArtistMark from './ArtistMark'
 
 type Line = { at: number; en: string; cn: string; newStanza?: boolean }
@@ -430,6 +431,7 @@ export default function Player({ album, initialTrack }: { album: Album; initialT
               ))}
             </div>
             <p role="status" id="player-error">{error && 'Could not load the preview. Please try again.'}</p>
+            <ArtistLinks />
             <noscript><audio controls preload="none" src={song.audio} /></noscript>
           </div>
         </section>
