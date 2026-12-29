@@ -21,9 +21,9 @@ pnpm serve      # serve out/ locally
   links to a memory benchmark at `#explore`. About and News follow, with older
   news in a collapsible archive.
 - After hours in About opens the TAO HAI album shelf at `/music`.
-  `/music/perfectly-innocent` opens the album player. The original song links
-  `/music/radio-edit` and `/music/she-did-the-rest` open the same player with
-  that track selected. Changing tracks updates the URL without a page reload.
+  `/music/perfectly-innocent` opens the album player. Direct links to
+  `/music/radio-edit`, `/music/she-did-the-rest` and `/music/a-little-louder` open
+  the player with that track selected. Switching tracks updates the URL in place.
   Album and track details live in `app/music/perfectly-innocent/record.tsx`.
   The sleeve shows the album cover and the vinyl label shows the selected song.
   The label, groove marks and TAO HAI engraving rotate together under fixed
@@ -32,6 +32,9 @@ pnpm serve      # serve out/ locally
   a silent video. SHE DID THE REST uses the final 90 seconds of version Z
   (01:32.760–03:02.760), the Room 419 cover and 74 timed bilingual lines.
   The excerpt includes 30 lines and the original explicit lyric.
+  A LITTLE LOUDER uses the final 90 seconds of version A (03:05–04:35).
+  Its 86 timed bilingual lines include the repeated first post-chorus.
+  The preview opens with a short hum before the first of 28 playable lines.
   The player and lyrics open in English. “Show Chinese” adds translations to
   the lyrics and both players without interrupting playback.
   Scroll past the deck after starting a preview to see the bottom player.

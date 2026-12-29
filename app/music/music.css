@@ -230,6 +230,10 @@ html:has(.tao-music) { scroll-padding-top: 0; scroll-behavior: auto; background:
   transform-origin: top center;
   transform: scale(1.14);
 }
+/* Fit the spindle between LOUDER and TAO HAI on the volume dial. */
+.tao-music .label img[src$="/a-little-louder.webp"] {
+  transform: translate(-3%,-5%) scale(1.28);
+}
 .tao-music .spindle {
   position: absolute;
   inset: 0;

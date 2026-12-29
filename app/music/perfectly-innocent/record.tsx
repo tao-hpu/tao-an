@@ -1,5 +1,6 @@
 import radioEdit from '../radio-edit/recording.json'
 import sheDidTheRest from '../she-did-the-rest/recording.json'
+import aLittleLouder from '../a-little-louder/recording.json'
 import type { Album } from '../Player'
 
 export const album = {
@@ -45,6 +46,25 @@ export const album = {
         <blockquote className="quote">Room 419.</blockquote>
         <p>Then she calls. I hear him. I hang up. She calls right back.</p>
         <p>The worst part? I almost call my best friend to tell her what my best friend did.</p>
+      </>,
+    },
+    {
+      slug: 'a-little-louder', title: 'A LITTLE LOUDER', length: 275,
+      tagline: 'One hand to my ear. One on the dial.',
+      cover: '/music-art/a-little-louder.webp',
+      alt: 'Water drops on a red volume dial marked A LITTLE LOUDER on a poolside radio.',
+      audio: '/music-art/a-little-louder.mp3', recording: aLittleLouder,
+      chapters: [
+        { at: 0, name: 'Bridge' },
+        { at: 34.32, name: 'Again.' },
+        { at: 36.695, name: 'Chorus' },
+        { at: 73.649, name: 'Outro' },
+      ],
+      notes: <>
+        <p>He leaned in, hair still wet from the pool, and asked me a question. I heard every word.</p>
+        <blockquote className="quote">“Sorry?”</blockquote>
+        <p>There was this little breath he took just before he spoke. I wanted to hear it again.</p>
+        <p>So I cupped one hand to my ear. With the other, I turned the music up.</p>
       </>,
     },
   ],
