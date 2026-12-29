@@ -30,7 +30,7 @@ export default function MusicIndex() {
             <li key={record.slug}>
               <a href={'/music/' + record.slug} className="album-link">
                 <div className="jacket">
-                  <div className="platter" aria-hidden="true"><div className="disc" /></div>
+                  <div className="platter" aria-hidden="true" />
                   <img src={record.cover} alt={record.alt} width={1280} height={1280} fetchPriority="high" />
                 </div>
                 <div className="jacket-info">

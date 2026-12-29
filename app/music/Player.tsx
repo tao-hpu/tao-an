@@ -72,6 +72,7 @@ function Vinyl({ turning, still, cover }: Motion & { cover: string }) {
   return (
     <div className={'platter' + (swapping ? ' swapping' : '')} aria-hidden="true">
       <Disc key={shown} cover={shown} turning={turning && !swapping} still={still} swapping={swapping} />
+      <span className="spindle" />
     </div>
   )
 }
@@ -111,6 +112,18 @@ function Disc({ turning, still, cover, swapping }: Motion & { cover: string; swa
 
   return (
     <div ref={disc} className={still ? 'disc' : 'disc spin'}>
+      <svg className="etching" viewBox="-200 -200 400 400" focusable="false">
+        <path id="runout" fill="none" d="M-102 0a102 102 0 0 1 204 0" />
+        <text><textPath href="#runout" startOffset="50%" textAnchor="middle">TAO HAI</textPath></text>
+        {/* Short, uneven groove marks rotate under the stationary light. */}
+        <g fill="none" stroke="currentColor" strokeLinecap="round">
+          <circle r="182" pathLength="360" strokeDasharray="18 92 3 101 28 118" strokeDashoffset="16" />
+          <circle r="179" pathLength="360" strokeDasharray="9 213 15 123" strokeDashoffset="9" opacity=".4" />
+          <circle r="151" pathLength="360" strokeDasharray="35 82 5 52 12 174" strokeDashoffset="-36" opacity=".65" />
+          <circle r="131" pathLength="360" strokeDasharray="13 141 28 30 7 141" strokeDashoffset="-95" />
+          <path d="M-62 85l-8 11m2-9-4 6M118-97l2 4M56 157l-1.5 2" />
+        </g>
+      </svg>
       <div className="label"><img src={cover} alt="" width={256} height={256} /></div>
     </div>
   )

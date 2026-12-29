@@ -26,6 +26,8 @@ pnpm serve      # serve out/ locally
   that track selected. Changing tracks updates the URL without a page reload.
   Album and track details live in `app/music/perfectly-innocent/record.tsx`.
   The sleeve shows the album cover and the vinyl label shows the selected song.
+  The label, groove marks and TAO HAI engraving rotate together under fixed
+  lighting. The spindle stays centered as the record slides into the sleeve.
   Covers and 90-second previews live in `public/music-art/`. RADIO EDIT includes
   a silent video. SHE DID THE REST uses the final 90 seconds of version Z
   (01:32.760–03:02.760), the Room 419 cover and 74 timed bilingual lines.
