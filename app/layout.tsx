@@ -3,6 +3,7 @@ import { Inter, Source_Serif_4 } from 'next/font/google'
 import Footer from '@/components/Footer'
 import Nav from '@/components/Nav'
 import PersonJsonLd from '@/components/PersonJsonLd'
+import SiteChrome from '@/components/SiteChrome'
 import SiteEffects from '@/components/SiteEffects'
 import {
   SITE_DESCRIPTION,
@@ -130,9 +131,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a className="skip-link" href="#main">
           Skip to content
         </a>
-        <Nav />
+        <SiteChrome><Nav /></SiteChrome>
         {children}
-        <Footer />
+        <SiteChrome><Footer /></SiteChrome>
         <SiteEffects />
       </body>
     </html>

@@ -1,0 +1,51 @@
+.afterHours {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-top: .65rem;
+  padding: 1.25rem 0 .25rem;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.afterHours img {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 3px;
+}
+
+.afterHours strong {
+  display: block;
+  line-height: 1.25;
+  font-size: 1.0625rem;
+  letter-spacing: -.02em;
+}
+
+.afterHours span span {
+  font: italic 1rem/1.6 var(--font-serif);
+  color: var(--color-muted);
+}
+
+.track {
+  margin-left: auto;
+  font-size: .9375rem;
+  font-weight: 500;
+}
+
+.afterHours svg {
+  flex: none;
+  color: var(--color-accent-ink);
+}
+
+.afterHours:hover strong, .afterHours:focus-visible strong {
+  color: var(--color-accent-ink);
+}
+
+@media (max-width: 580px) {
+  .afterHours { gap: .85rem; }
+  .afterHours img { width: 3.25rem; height: 3.25rem; }
+  .afterHours span span { font-size: .9375rem; }
+  .afterHours svg { margin-left: auto; }
+  .track { display: none; }
+}

@@ -16,6 +16,10 @@ const PAGES: { path: string; changeFrequency: 'weekly' | 'monthly'; priority: nu
   { path: '/building', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/opensource', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/articles', changeFrequency: 'weekly', priority: 0.9 },
+  { path: '/music', changeFrequency: 'monthly', priority: 0.5 },
+  { path: '/music/perfectly-innocent', changeFrequency: 'monthly', priority: 0.6 },
+  { path: '/music/radio-edit', changeFrequency: 'monthly', priority: 0.5 },
+  { path: '/music/she-did-the-rest', changeFrequency: 'monthly', priority: 0.5 },
 ]
 
 export default function sitemap(): MetadataRoute.Sitemap {

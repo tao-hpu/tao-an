@@ -1,0 +1,992 @@
+html:has(.tao-music) { scroll-padding-top: 0; scroll-behavior: auto; background: #fbfbfa; }
+.tao-music {
+  --ink: #201f1e;
+  --red: #ce291f;
+  --paper: #fbfbfa;
+  --grey: #65615b;
+  --rule: #d6d3cc;
+  --display: "Avenir Next Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  --mono: ui-monospace,Menlo,Consolas,monospace;
+  color: var(--ink);
+  background: var(--paper);
+  font: 16px/1.55 "Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+.tao-music * {
+  box-sizing: border-box;
+}
+.tao-music,
+.tao-music h1,
+.tao-music h2,
+.tao-music p,
+.tao-music figure,
+.tao-music blockquote {
+  margin: 0;
+}
+.tao-music a,
+.tao-music button {
+  color: inherit;
+  text-decoration: none;
+}
+.tao-music button,
+.tao-music input {
+  cursor: pointer;
+  font: inherit;
+}
+.tao-music button {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.tao-music button:focus-visible,
+.tao-music a:focus-visible,
+.tao-music input:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 5px;
+}
+.tao-music button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+.tao-music ::selection {
+  background: #f8c7bf;
+  color: #231712;
+}
+.tao-music img,
+.tao-music video,
+.tao-music svg {
+  display: block;
+}
+.tao-music img {
+  max-width: 100%;
+  height: auto;
+}
+.tao-music .wrap {
+  width: min(88%,1192px);
+  margin-inline: auto;
+}
+.tao-music .flex {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.tao-music .mono,
+.tao-music .time {
+  font: 600 12px/1.45 var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .045em;
+}
+.tao-music header {
+  border-bottom: 1px solid var(--ink);
+  height: 80px;
+}
+.tao-music .brand {
+  display: block;
+  width: 140px;
+  height: auto;
+  color: var(--red);
+}
+.tao-music nav {
+  display: flex;
+  gap: clamp(20px,3vw,48px);
+  font-size: 15px;
+  font-weight: 550;
+}
+.tao-music nav a {
+  white-space: nowrap;
+  padding: 10px 0;
+  position: relative;
+}
+.tao-music nav a:hover,
+.tao-music .navlink:hover,
+.tao-music footer a:hover {
+  color: var(--red);
+}
+.tao-music nav a[aria-current]::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--red);
+}
+.tao-music #listen {
+  display: grid;
+  grid-template-columns: minmax(0,1.32fr) minmax(0,1fr);
+  grid-template-areas: "art heading" "art player";
+  column-gap: 6%;
+  padding-block: clamp(52px,6.4vw,95px) clamp(56px,6vw,90px);
+}
+.tao-music .artwork {
+  grid-area: art;
+  align-self: center;
+  position: relative;
+}
+.tao-music .record {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.8;
+}
+.tao-music .sleeve,
+.tao-music .platter {
+  aspect-ratio: 1;
+  position: absolute;
+}
+.tao-music .sleeve {
+  inset: 0 auto 0 0;
+  width: 55.56%;
+  container-type: inline-size;
+  isolation: isolate;
+  overflow: hidden;
+  box-shadow: 0 16px 26px -9px #35170d4d,0 2px 3px #35170d26;
+  transition: transform .7s cubic-bezier(.16,1,.3,1);
+}
+.tao-music .sleeve>img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tao-music .sleeve::after, .tao-music .jacket::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 1px 1px 1px #ffffff5e, inset -2px 0 1px #0001;
+  background: linear-gradient(90deg, #0001, #fff2 .6%, transparent 1.2%, #00000009 2%, transparent 4%);
+  pointer-events: none;
+}
+.tao-music .platter {
+  width: 54%;
+  top: 1.4%;
+  right: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 10px 16px -5px #24181447,0 1px 2px #1118;
+  background: #101011;
+  transition: transform 550ms cubic-bezier(.16,.8,.24,1);
+}
+/* The sleeve is 55.56% wide. Hide the entire 54% disc before changing its label. */
+.tao-music .platter.swapping {
+  transform: translateX(-84%);
+  transition: transform 355ms cubic-bezier(.52,0,.75,.95);
+}
+.tao-music .platter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle closest-side,#08080844 0 1px,#ffffff12 1.4px,#15151544 2px,#01010144 3.2px);
+  mask-image: radial-gradient(closest-side,transparent 48%,black 49%);
+  box-shadow: inset 0 0 0 2px #181716,inset 0 0 0 3px #ffffff2b;
+}
+.tao-music .disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 35deg,#080809,#202023 26deg,#504f51 42deg,#1b1a1b 54deg,#060607 75deg,#171719 145deg,#333338 162deg,#131313 190deg,#181819 218deg,#080809 285deg,#454344 319deg,#080809);
+}
+.tao-music .disc.spin {
+  animation: tao-spin 1.8s linear infinite paused;
+}
+.tao-music .disc::after {
+  content: "";
+  position: absolute;
+  inset: 2%;
+  border: 1px solid #ededed33;
+  border-radius: 50%;
+  background: radial-gradient(closest-side,transparent 64%,#09090988 64.3%,transparent 65%,transparent 80%,#0808089c 80.4%,transparent 81%);
+}
+.tao-music .label {
+  position: absolute;
+  inset: 27%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #080808,0 0 0 4px #1a1919,0 0 0 5px #ffffff20;
+}
+.tao-music .label img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Keep the room tag lettering clear of the spindle. */
+.tao-music .label img[src$="/she-did-the-rest.webp"] {
+  transform-origin: top center;
+  transform: scale(1.14);
+}
+.tao-music .label::after {
+  content: "";
+  position: absolute;
+  width: 5%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #171515;
+  box-shadow: 0 0 0 1px #ffffffad, inset 1px 1px 2px #000;
+}
+@keyframes tao-spin { to { transform: rotate(1turn) } }
+.tao-music .half .sleeve {
+  transform: translateX(-6%) rotate(-4deg);
+}
+.tao-music .visual {
+  position: absolute;
+  inset: 0;
+  background: #480709;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .22s;
+  overflow: hidden;
+}
+.tao-music .in-cut .visual {
+  opacity: 1;
+  visibility: visible;
+}
+.tao-music .visual video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tao-music .cuttype {
+  position: absolute;
+  inset: 0;
+  color: #fff7ef;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font: 900 27cqw/.86 var(--display);
+  letter-spacing: -.04em;
+  text-align: center;
+}
+.tao-music .cuttype span {
+  display: block;
+  opacity: .32;
+}
+.tao-music .cuttype span.lit {
+  opacity: 1;
+}
+.tao-music .cuttype[data-kind="radio"] {
+  font-size: 23cqw;
+}
+.tao-music .cuttype[data-kind="end"] {
+  font-style: italic;
+  font-family: Georgia,serif;
+  font-size: 21cqw;
+  font-weight: 400;
+}
+.tao-music .cutmarks {
+  position: absolute;
+  inset: 6%;
+  color: #fff7ef;
+  border-block: 1px dashed #ffcbbb70;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-bottom: 3%;
+  font-size: clamp(8px,3.1cqw,11px);
+}
+.tao-music .album-heading {
+  grid-area: heading;
+  container-type: inline-size;
+  align-self: end;
+}
+.tao-music .album-heading h1 {
+  font: 900 10.8cqw/1.02 var(--display);
+  letter-spacing: -.017em;
+}
+.tao-music .tagline, .tao-music .sleeve-line {
+  font: italic clamp(18px,1.7vw,24px)/1.34 Georgia,serif;
+  letter-spacing: -.025em;
+}
+.tao-music .tagline { margin-top: 10px; }
+.tao-music .caption {
+  position: absolute;
+  width: 100%;
+  top: 100%;
+  padding-top: clamp(18px,2.05vw,30px);
+  text-align: center;
+  text-wrap: balance;
+}
+.tao-music .sleeve-line { color: var(--grey); font-size: clamp(16px,1.42vw,20px); }
+.tao-music #phrase {
+  font-weight: 600;
+  letter-spacing: -.025em;
+  font-size: clamp(18px,1.7vw,23px);
+  line-height: 1.2;
+}
+.tao-music #zh {
+  font-size: 15px;
+  color: var(--grey);
+  margin-top: 4px;
+}
+.tao-music .info { grid-area: player; min-width: 0; }
+.tao-music .tracklist {
+  list-style: none;
+  margin-block: clamp(22px,2.6vw,38px);
+  border-block: 1px solid var(--ink);
+}
+.tao-music .tracklist li+li { border-top: 1px solid var(--rule); }
+.tao-music .track {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: clamp(12px,1.35vw,20px);
+  padding-block: clamp(13px,1.25vw,18px);
+}
+.tao-music .track-title {
+  font: 600 clamp(18px,1.72vw,24px)/1.35 "Helvetica Neue",Arial,sans-serif;
+  letter-spacing: -.025em;
+}
+.tao-music .track .mono { font-weight: 500; font-size: 13px; }
+.tao-music .track time { margin-left: auto; }
+.tao-music .track[aria-current], .tao-music .track:hover, .tao-music .skip:hover {
+  color: var(--red);
+}
+.tao-music .player {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr);
+  gap: clamp(12px,1.4vw,24px);
+  align-items: center;
+}
+.tao-music .transport { display: flex; align-items: center; gap: 5px; }
+.tao-music .transport .play { width: clamp(44px,4.4vw,60px); }
+.tao-music .skip {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 44px;
+}
+.tao-music .play {
+  background: var(--red);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  color: white;
+  transition: background .2s;
+}
+.tao-music .play:hover {
+  background: #a91e15;
+}
+.tao-music .play svg {
+  width: 41%;
+  height: auto;
+}
+.tao-music .scrub {
+  position: relative;
+  display: block;
+  --played: 0%;
+}
+.tao-music .wave {
+  height: 52px;
+  position: relative;
+}
+.tao-music .wave svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: #9e9993;
+  stroke: currentColor;
+  stroke-width: 2.45;
+  stroke-linecap: round;
+  fill: none;
+}
+.tao-music .wave .progress {
+  color: var(--red);
+  clip-path: inset(0 calc(100% - var(--played)) 0 0);
+}
+.tao-music .wave:after {
+  position: absolute;
+  content: "";
+  width: 2px;
+  top: -1px;
+  bottom: -1px;
+  left: var(--played);
+  background: var(--red);
+}
+.tao-music .scrub input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+}
+.tao-music .scrub:has(input:focus-visible) .wave {
+  outline: 2px solid var(--red);
+  outline-offset: 5px;
+}
+.tao-music .time {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--grey);
+}
+.tao-music .elapsed {
+  color: var(--red);
+}
+.tao-music .chapters {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 10px;
+  margin-top: 28px;
+}
+.tao-music .chapters button {
+  text-align: left;
+  display: block;
+  padding: 9px 0 4px;
+  border-top: 2px solid var(--rule);
+  font-size: clamp(13px,1.13vw,16px);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tao-music .chapters .mono {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--grey);
+  margin-bottom: 4px;
+}
+.tao-music .chapters button[aria-current],
+.tao-music .chapters button:hover {
+  color: var(--red);
+  border-color: var(--red);
+}
+.tao-music .chapters button[aria-current] .mono {
+  color: var(--red);
+}
+.tao-music #player-error {
+  color: var(--red);
+  font-size: 14px;
+}
+.tao-music .section {
+  border-top: 1px solid var(--ink);
+  padding: 48px 0 64px;
+  scroll-margin-top: 15px;
+}
+.tao-music h2 {
+  font: 900 clamp(38px,4.3vw,66px)/1 var(--display);
+  letter-spacing: -.01em;
+}
+.tao-music .side {
+  display: grid;
+  grid-template-columns: 34% minmax(0,1fr);
+  gap: 6%;
+}
+.tao-music .note h2,
+.tao-music .read h2 {
+  margin-bottom: 10px;
+}
+.tao-music .note .mono,
+.tao-music .read .mono,
+.tao-music footer .mono {
+  color: var(--red);
+}
+.tao-music .photo {
+  margin: 32px 6% 8px 8px;
+  max-width: 300px;
+  transform: rotate(-3.5deg);
+  box-shadow: 0 7px 18px #2e1e171c,0 1px 2px #2719111a;
+}
+.tao-music .note-track {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -.02em;
+  color: var(--red);
+}
+.tao-music .line.new-stanza { margin-top: 24px; }
+.tao-music .text {
+  padding-top: 4px;
+  max-width: 640px;
+}
+.tao-music .quote {
+  font: italic clamp(40px,5.1vw,76px)/1.12 Georgia,serif;
+  color: var(--red);
+  letter-spacing: -.045em;
+  margin: 18px 0 22px;
+}
+.tao-music .text p {
+  font-size: 17px;
+  line-height: 1.85;
+  margin: 0 0 14px;
+}
+.tao-music .text p[lang=en],
+.tao-music .text .english p {
+  font: italic 21px/1.62 Georgia,serif;
+}
+.tao-music .read .rail {
+  position: sticky;
+  top: 30px;
+  align-self: start;
+}
+.tao-music .options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 30px 0 15px;
+}
+.tao-music .options button,
+.tao-music .lang {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 600;
+  font-size: 15px;
+}
+.tao-music .options button[aria-pressed=true],
+.tao-music .lang[aria-pressed=true] {
+  color: var(--red);
+  border-color: var(--red);
+}
+.tao-music .help {
+  font-size: 14px;
+  color: var(--grey);
+  margin-top: 20px;
+  max-width: 27ch;
+}
+.tao-music #lines {
+  min-width: 0;
+}
+.tao-music .stanza {
+  margin-bottom: 26px;
+}
+.tao-music .line {
+  display: grid;
+  align-items: baseline;
+  grid-template-columns: 54px minmax(0,1.1fr) minmax(0,1fr);
+  column-gap: 10px;
+  padding: 6px 0;
+  text-align: left;
+  width: 100%;
+  font: 500 clamp(17px,1.55vw,22px)/1.35 "Helvetica Neue",Arial,sans-serif;
+  letter-spacing: -.025em;
+  min-height: 40px;
+  scroll-margin-top: 84px;
+}
+.tao-music .line time {
+  color: var(--grey);
+  font: 500 12px var(--mono);
+  letter-spacing: 0;
+}
+.tao-music #lyrics:has(#whole[aria-pressed=true]) button.line time {
+  text-decoration: underline;
+  text-underline-offset: .24em;
+}
+.tao-music .line .cn {
+  font: 400 16px/1.5 "PingFang SC",sans-serif;
+  color: var(--grey);
+  letter-spacing: 0;
+}
+.tao-music .line[aria-current],
+.tao-music .line[aria-current] time,
+.tao-music .line[aria-current] .cn,
+.tao-music button.line:hover {
+  color: var(--red);
+}
+.tao-music #lines.solo .en {
+  grid-column: 2/-1;
+}
+.tao-music footer {
+  border-top: 1px solid var(--ink);
+  padding: 24px 0 44px;
+}
+.tao-music footer a {
+  font-size: 14px;
+}
+.tao-music #mini {
+  position: fixed;
+  z-index: 5;
+  inset: auto 0 0;
+  display: none;
+  background: var(--paper);
+  border-top: 1px solid var(--rule);
+  padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+  box-shadow: 0 -4px 22px #251e1508;
+}
+.tao-music #mini.visible {
+  display: block;
+}
+.tao-music #mini .wrap {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 37% minmax(0,1fr);
+  align-items: center;
+  gap: 20px;
+}
+.tao-music .mini-playing {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.tao-music #mini .play {
+  width: 42px;
+  flex: none;
+}
+.tao-music #mini .mini-caption {
+  flex: 1;
+  min-width: 0;
+  font-size: clamp(15px,1.25vw,17px);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tao-music .mini-caption span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tao-music .mini-caption span[lang="zh-CN"] {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--grey);
+}
+.tao-music .mini-timeline {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  gap: 14px;
+  align-items: center;
+  color: var(--grey);
+}
+.tao-music .mini-timeline .scrub {
+  display: grid;
+  align-items: center;
+  height: 44px;
+}
+.tao-music .mini-timeline .wave {
+  height: 28px;
+}
+.tao-music .mini-timeline .wave::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: var(--played);
+  transform: translate(-50%,-50%);
+  width: 10px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 2px var(--paper);
+  pointer-events: none;
+}
+/* Keep the native range aligned with the waveform, including both ends. */
+.tao-music #mini-seek {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.tao-music #mini-seek::-webkit-slider-thumb {
+  appearance: none;
+  width: 2px;
+  height: 44px;
+}
+.tao-music #mini-seek::-moz-range-thumb {
+  width: 2px;
+  height: 44px;
+  border: 0;
+}
+.tao-music #mini-seek:active { cursor: grabbing; }
+.tao-music .mini-return {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--red);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.tao-music .mini-return strong {
+  display: block;
+  color: var(--ink);
+  letter-spacing: -.015em;
+}
+.tao-music .mini-return:hover strong { color: var(--red); }
+.tao-music:has(#mini.visible) {
+  padding-bottom: calc(76px + env(safe-area-inset-bottom));
+}
+.tao-music [hidden] {
+  display: none!important;
+}
+@media(max-width:1020px){
+.tao-music .wrap {
+  width: 91%;
+}
+.tao-music #listen {
+  column-gap: 5%;
+  grid-template-columns: minmax(0,1.14fr) minmax(0,1fr);
+}
+.tao-music .player { gap: 10px; }
+.tao-music .transport { gap: 2px; }
+.tao-music .skip { width: 33px; }
+.tao-music .chapters {
+  grid-template-columns: 1.38fr 1fr 1.04fr .84fr;
+  margin-top: 18px;
+  gap: 8px;
+}
+.tao-music .chapters button {
+  font-size: 13px;
+}
+.tao-music .wave {
+  height: 39px;
+}
+.tao-music .tagline {
+  font-size: 18px;
+}
+.tao-music .side {
+  grid-template-columns: 29% minmax(0,1fr);
+  gap: 5%;
+}
+.tao-music .line {
+  grid-template-columns: 48px minmax(0,1fr) minmax(0,1fr);
+}
+.tao-music #mini { padding-bottom: env(safe-area-inset-bottom); }
+.tao-music #mini .wrap {
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 0 12px;
+}
+.tao-music .mini-playing { gap: 10px; }
+.tao-music #mini .mini-caption { font-size: 15px; }
+.tao-music .mini-return img,
+.tao-music .mini-return strong { display: none; }
+.tao-music .mini-return { min-height: 44px; }
+.tao-music .mini-timeline {
+  grid-area: 2 / 1 / 3 / -1;
+  width: min(100%,660px);
+  justify-self: center;
+  gap: 12px;
+  font-size: 11px;
+}
+.tao-music .mini-timeline .wave { height: 22px; }
+.tao-music:has(#mini.visible) { padding-bottom: calc(106px + env(safe-area-inset-bottom)); }
+/* Keep the local Next.js badge off the play button and timer. */
+body:has(nextjs-portal) .tao-music #mini { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+body:has(nextjs-portal) .tao-music .mini-timeline { padding-left: max(0px,66px - (100vw - min(100%,660px))/2); }
+body:has(nextjs-portal) .tao-music:has(#mini.visible) { padding-bottom: calc(124px + env(safe-area-inset-bottom)); }
+}
+@media(max-width:770px){
+.tao-music .wrap {
+  width: min(89%,530px);
+}
+.tao-music header {
+  height: 63px;
+}
+.tao-music .brand {
+  width: 109px;
+}
+.tao-music nav {
+  gap: 22px;
+  font-size: 14px;
+}
+.tao-music #listen {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 28px 0 38px;
+}
+.tao-music .album-heading { align-self: stretch; }
+.tao-music .album-heading h1 { font-size: min(10.8cqw,55px); }
+.tao-music .tagline {
+  font-size: clamp(16px,4.45vw,20px);
+  margin-top: 5px;
+}
+.tao-music .artwork { width: min(100%,60svh); margin-top: 26px; }
+.tao-music .caption {
+  position: static;
+  display: grid;
+  align-content: center;
+  min-height: 56px;
+  padding-top: 8px;
+}
+.tao-music #phrase { font-size: 18px; }
+.tao-music #zh { font-size: 14px; }
+.tao-music .tracklist { margin-block: 9px 20px; }
+.tao-music .track { padding-block: 12px; }
+.tao-music .transport .play { width: 50px; }
+.tao-music .skip { width: 37px; }
+.tao-music .player { gap: 12px; }
+.tao-music .chapters {
+  margin-top: 18px;
+}
+.tao-music .chapters button {
+  font-size: clamp(12px,3.3vw,15px);
+}
+.tao-music .wave {
+  height: 38px;
+}
+.tao-music .side {
+  display: block;
+}
+.tao-music .section {
+  padding: 32px 0 40px;
+}
+.tao-music .note .rail {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  justify-content: space-between;
+  margin: 0 0 22px;
+}
+.tao-music .note .photo {
+  order: 2;
+  max-width: 110px;
+  margin: 0 6px 0 0;
+}
+.tao-music .text p {
+  font-size: 16px;
+}
+.tao-music .quote {
+  margin: 18px 0;
+}
+.tao-music .read .rail {
+  position: static;
+}
+.tao-music .options {
+  gap: 12px;
+  margin: 14px 0 8px;
+}
+.tao-music .help {
+  margin: 12px 0 18px;
+  max-width: none;
+}
+.tao-music .line {
+  grid-template-columns: 48px minmax(0,1fr);
+  padding: 8px 0;
+  row-gap: 3px;
+}
+.tao-music .line .cn {
+  grid-column: 2;
+  font-size: 15px;
+}
+.tao-music .stanza {
+  margin-bottom: 14px;
+}
+.tao-music footer .mono {
+  font-size: 11px;
+}
+.tao-music footer a {
+  font-size: 13px;
+}
+}
+@media(max-width:415px) {
+.tao-music .album-back span { display: none; }
+.tao-music nav { gap: 17px; font-size: 13px; }
+.tao-music nav a[aria-current]::before { left: -9px; width: 4px; height: 4px; top: calc(50% - 2px); }
+}
+@media(max-width:370px){
+.tao-music .wrap {
+  width: 92%;
+}
+.tao-music .brand {
+  width: 94px;
+}
+.tao-music nav {
+  gap: 16px;
+  font-size: 13px;
+}
+.tao-music .chapters {
+  gap: 6px;
+}
+.tao-music .chapters button {
+  font-size: 12px;
+}
+.tao-music .note .photo { max-width: 86px; }
+.tao-music .note h2 { font-size: 32px; }
+.tao-music .track .mono { font-size: 12px; }
+.tao-music .track { gap: 9px; }
+.tao-music .transport .play { width: 44px; }
+.tao-music .skip { width: 31px; }
+.tao-music .player { gap: 9px; }
+.tao-music .options button {
+  font-size: 14px;
+}
+.tao-music .time { font-size: 11px; }
+}
+@media(prefers-reduced-motion:reduce){
+.tao-music .sleeve,
+.tao-music .platter,
+.tao-music .visual,
+.tao-music .play {
+  transition: none;
+}
+.tao-music .half .sleeve {
+  transform: none;
+}}
+
+/* Album shelf */
+.tao-music .catalog { min-height: 100svh; }
+.tao-music .home-return { font-size: 16px; font-weight: 550; padding-block: 10px; }
+.tao-music .home-return:hover { color: var(--red); }
+.tao-music .shelf-heading {
+  margin-top: clamp(20px,2.1vw,32px);
+  font: 600 18px/1.3 "Helvetica Neue",Arial,sans-serif;
+}
+.tao-music .shelf { list-style: none; }
+.tao-music .shelf li+li { border-top: 1px solid var(--rule); }
+.tao-music .album-link {
+  display: grid;
+  grid-template-columns: minmax(0,1.12fr) minmax(0,1fr);
+  align-items: center;
+  gap: 8%;
+  padding: clamp(32px,4vw,65px) 2% clamp(64px,8vw,112px);
+}
+.tao-music .jacket {
+  position: relative;
+  width: 84%;
+  margin-left: 2%;
+  isolation: isolate;
+  transform: rotate(-3deg);
+}
+.tao-music .jacket img {
+  position: relative;
+  width: 100%;
+  box-shadow: 0 22px 32px -12px #35170d55,0 2px 3px #35170d2b;
+}
+.tao-music .jacket .platter {
+  width: 97%;
+  right: -13%;
+}
+.tao-music .jacket-info { container-type: inline-size; }
+.tao-music .jacket-info h2 {
+  font-size: 18.3cqw;
+  text-transform: uppercase;
+  line-height: .95;
+  letter-spacing: -.015em;
+  overflow-wrap: normal;
+}
+.tao-music .jacket-info .tagline { margin-top: 20px; }
+.tao-music .open-record {
+  border-top: 1px solid var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: clamp(28px,4vw,66px);
+  padding-top: 18px;
+  color: var(--red);
+  font-size: clamp(18px,1.5vw,22px);
+  font-weight: 600;
+}
+.tao-music .open-record small {
+  margin-left: auto;
+  color: var(--grey);
+  font-size: 15px;
+  font-weight: 400;
+}
+@media (min-width:771px) and (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .tao-music .open-record svg { transition: transform .3s ease; }
+  .tao-music .album-link:is(:hover,:focus-visible) .open-record svg { transform: translateX(6px); }
+  .tao-music .album-link:is(:hover,:focus-visible) .platter { transform: translateX(10%) rotate(23deg); }
+}
+@media(max-width:770px) {
+  .tao-music .shelf-heading { font-size: 16px; }
+  .tao-music .album-link { display: block; padding: 26px 0 46px; }
+  .tao-music .jacket { width: min(78%,39svh); margin: 0 auto 40px; left: -4%; }
+  .tao-music .jacket-info h2 { font-size: 10.8cqw; }
+  .tao-music .jacket-info .tagline { margin-top: 9px; }
+  .tao-music .open-record { margin-top: 23px; padding-top: 13px; }
+}

@@ -1,0 +1,54 @@
+import type { Metadata } from 'next'
+import { SITE_URL } from '@/lib/site'
+import ArtistMark from './ArtistMark'
+import { album } from './perfectly-innocent/record'
+
+const albums = [album]
+const title = 'Albums · TAO HAI'
+const description = 'Listen to TAO HAI’s albums, read the lyrics and explore the liner notes.'
+const images = [album.cover]
+
+export const metadata: Metadata = {
+  title: { absolute: title },
+  description,
+  alternates: { canonical: '/music' },
+  openGraph: { title, description, images, url: SITE_URL + '/music', type: 'website' },
+  twitter: { card: 'summary_large_image', title, description, images },
+}
+
+export default function MusicIndex() {
+  return (
+    <div className="catalog wrap">
+      <header className="flex">
+        <ArtistMark />
+        <a className="home-return" href="/#after-hours">← Tao An</a>
+      </header>
+      <main id="main">
+        <h1 className="shelf-heading">Albums</h1>
+        <ul className="shelf">
+          {albums.map(record => (
+            <li key={record.slug}>
+              <a href={'/music/' + record.slug} className="album-link">
+                <div className="jacket">
+                  <div className="platter" aria-hidden="true"><div className="disc" /></div>
+                  <img src={record.cover} alt={record.alt} width={1280} height={1280} fetchPriority="high" />
+                </div>
+                <div className="jacket-info">
+                  <h2>{record.title}</h2>
+                  <p className="tagline">{record.tagline}</p>
+                  <div className="open-record">
+                    <span>Open album</span>
+                    <svg width="26" height="20" viewBox="0 0 26 20" fill="none" aria-hidden="true">
+                      <path d="M1 10h23m-8-8 8 8-8 8" stroke="currentColor" strokeWidth="1.8" />
+                    </svg>
+                    <small>{record.tracks.length} tracks</small>
+                  </div>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </main>
+    </div>
+  )
+}
