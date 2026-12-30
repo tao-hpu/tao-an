@@ -30,7 +30,10 @@ pnpm serve      # serve out/ locally
   The record peeks out of the album sleeve until the first preview starts.
   It slides out to reveal the selected song’s label and stays out on pause.
   The label, groove marks and TAO HAI engraving rotate together under fixed
-  lighting. The spindle stays centered as the record slides into the sleeve.
+  lighting. On both the shelf and player, moving the mouse over the artwork
+  tilts the sleeve and record together. The reflections follow the angle.
+  Touch input leaves the artwork still. Reduced motion skips tilt, spin and
+  slide animations while keeping the selected label and playback controls.
   Covers and 90-second previews live in `public/music-art/`. RADIO EDIT includes
   a silent video. SHE DID THE REST uses the final 90 seconds of version Z
   (01:32.760–03:02.760), the Room 419 cover and 74 timed bilingual lines.
