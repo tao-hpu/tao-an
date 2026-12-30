@@ -1,6 +1,7 @@
 import * as T from 'three'
-import { group, piece, randomSource } from './motelParts'
+import { contact, group, piece, randomSource } from './motelParts'
 import { print } from './vinylPrint'
+import { facadePanel, guestRooms } from './guestRooms'
 
 // MV01 courtyard, built in perspective behind the room's sill. The bay pitch
 // is also the spacing of the amber reflections in the pool.
@@ -36,41 +37,6 @@ function stucco() {
   return new T.MeshBasicMaterial({ map: texture })
 }
 
-function windowGlass(lit: boolean) {
-  const { ctx: c, texture } = print(512, 384)
-  const room = c.createLinearGradient(0, 0, 0, 384)
-  room.addColorStop(0, lit ? '#ffaf56' : '#29454b')
-  room.addColorStop(0.29, lit ? '#ffdf84' : '#758782')
-  room.addColorStop(1, lit ? '#e07839' : '#2b4146')
-  c.fillStyle = room
-  c.fillRect(0, 0, 512, 384)
-  if (lit) {
-    c.fillStyle = '#91532e'
-    c.fillRect(0, 287, 330, 97)
-    c.fillStyle = '#fff7bc'
-    c.beginPath()
-    c.ellipse(114, 62, 43, 14, 0, 0, Math.PI * 2)
-    c.fill()
-    c.fillStyle = '#b47443'
-    c.fillRect(45, 210, 104, 65)
-    c.fillStyle = '#834525'
-    c.fillRect(53, 218, 88, 49)
-  }
-  for (let x = lit ? 222 : 67; x < 512; x++) {
-    const k = 0.22 + 0.21 * Math.cos(0.14 * x + Math.sin(0.1 * x))
-    c.fillStyle = 'rgba(24,18,24,' + k + ')'
-    c.fillRect(x, 0, 1, 384)
-  }
-  const gloss = c.createLinearGradient(0, 20, 430, 384)
-  gloss.addColorStop(0, '#ffeab922')
-  gloss.addColorStop(0.54, '#fff3b802')
-  gloss.addColorStop(1, '#25364b77')
-  c.fillStyle = gloss
-  c.fillRect(0, 0, 512, 384)
-  return new T.MeshBasicMaterial({ map: texture })
-}
-
-// Fronds share one mesh. Each split leaf bends over its own midrib.
 function palms(root: T.Group) {
   const random = randomSource(431),
     points: number[] = [],
@@ -129,31 +95,50 @@ function palms(root: T.Group) {
     false
 }
 
-// Distant ridges behind the palms. Keep the view through the breezeway independent of the room camera.
+// A continuous fan of folded terrain. The nearest spur drops into a valley
+// before the sunlit ridge, so sideways motion reveals the slopes behind it.
 function duskHills(root: T.Group) {
   const rnd = randomSource(175)
-  for (let i = 0; i < 3; i++) {
-    const points: number[] = []
-    for (let j = 0; j <= 240; j++) {
-      const x = (j - 120) * 0.43
-      const h =
-        1.4 - i * 0.63 + 0.38 * Math.sin(x * 0.39 + i * 3) + 0.29 * Math.cos(x * 0.83 + 2 * i) + 0.15 * rnd()
-      points.push(x, 29 - i * 4, h, x, 29 - i * 4, -10)
-    }
-    const geo = new T.BufferGeometry()
-    geo.setAttribute('position', new T.Float32BufferAttribute(points, 3))
-    const indices: number[] = []
-    for (let j = 0; j < 480; j += 2) indices.push(j, j + 1, j + 2, j + 2, j + 1, j + 3)
-    geo.setIndex(indices)
-    piece(
-      root,
-      geo,
-      new T.MeshBasicMaterial({ color: [0x997a7c, 0x66596b, 0x46394a][i], side: T.DoubleSide }),
-      0,
-      0,
-      0,
-    ).castShadow = false
+  const columns = 296, rows = 74
+  const geo = new T.PlaneGeometry(1, 1, columns, rows)
+  const p = geo.attributes.position
+  const peak = (x: number) => Math.exp(-x * x)
+  for (let i = 0; i < p.count; i++) {
+    const a = p.getX(i) * 3.92, r = 11.8 + (p.getY(i) + .5) * 25
+    const x = r * Math.sin(a), y = r * Math.cos(a)
+    const u = a * 24 + Math.sin(r * .47) + .48 * Math.cos(a * 8 + r * .55)
+    const crease = Math.sin(u * .97 + Math.cos(r * .31) * 1.56)
+    const foothill = (3.46 + 1.07 * Math.cos(.53 * u) + .66 * Math.sin(.89 * u))
+      * peak((r - 17.4 - 1.8 * Math.sin(4.18 * a)) / 3.18)
+    const summit = (5.88 + 1.38 * Math.sin(.29 * u) + 1.23 * Math.sin(.51 * u + 2))
+      * peak((r - 25.6 - 2.12 * Math.cos(6 * a)) / 5.43)
+    const horizon = (6.54 + 1.19 * Math.cos(.62 * u) + 1.62 * Math.sin(.37 * u))
+      * peak((r - 33 - Math.cos(3.2 * a)) / 3.41)
+    const ledges = Math.abs(Math.sin(u * 2.14 + .73 * r + .61 * crease))
+    const folds = .65 * Math.abs(crease) + .46 * ledges + .12 * Math.cos(4.2 * u - r) + rnd() * .099
+    p.setXYZ(i, x, y, -1.87 + foothill + summit + horizon + folds)
   }
+  geo.computeVertexNormals()
+  const normals = geo.attributes.normal
+  const colors: number[] = []
+  const sun = new T.Vector3(-.95, -.16, .28).normalize()
+  const rock = new T.Color(0x453952), light = new T.Color(0xcb7464), haze = new T.Color(0xf1a492)
+  const color = new T.Color(), normal = new T.Vector3()
+  for (let i = 0; i < p.count; i++) {
+    const r = Math.hypot(p.getX(i), p.getY(i))
+    const slope = normal.fromBufferAttribute(normals, i).dot(sun)
+    const glow = T.MathUtils.smoothstep(slope, .21, .93) * T.MathUtils.smoothstep(p.getZ(i), 0, 5.5)
+    const mist = T.MathUtils.smoothstep(r, 16, 37)
+    // Secondary slopes face the valley. Keep a band of cool reflected
+    // light under the rim even on the west-facing slopes at sunset.
+    const ridge = .5 + .5 * Math.cos(1.44 * p.getX(i) + .91 * p.getY(i) + 1.13 * p.getZ(i))
+    const height = T.MathUtils.smoothstep(p.getZ(i), .8, 6.7)
+    const albedo = (.31 + .69 * height) * (.62 + .27 * normal.z + .11 * ridge)
+    color.copy(rock).lerp(light, .77 * glow * albedo).lerp(haze, .014 + .31 * mist)
+    colors.push(color.r, color.g, color.b)
+  }
+  geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+  piece(root, geo, new T.MeshBasicMaterial({ vertexColors: true }), 0, 0, 0).castShadow = false
 }
 
 function concrete(floor: boolean, lit = false) {
@@ -162,7 +147,7 @@ function concrete(floor: boolean, lit = false) {
   grad.addColorStop(0, floor ? '#372f32' : '#5e5b64')
   grad.addColorStop(0.28, floor ? '#6b5344' : '#77737a')
   grad.addColorStop(0.84, floor ? '#9a7d6b' : '#8c8988')
-  grad.addColorStop(1, floor ? '#b69f88' : '#545258')
+  grad.addColorStop(1, floor ? '#b69f88' : '#898686')
   c.fillStyle = grad
   c.fillRect(0, 0, 512, 256)
   if (floor) {
@@ -187,31 +172,34 @@ function concrete(floor: boolean, lit = false) {
   return new T.MeshBasicMaterial({ map: texture })
 }
 
-function doors() {
-  const { ctx: c, texture } = print(128, 256)
-  const g = c.createLinearGradient(0, 0, 0, 256)
-  g.addColorStop(0, '#111d22')
-  g.addColorStop(1, '#25393b')
-  c.fillStyle = g
-  c.fillRect(0, 0, 128, 256)
-  for (const x of [13, 67])
-    for (const y of [14, 145]) {
-      c.strokeStyle = '#324248'
-      c.lineWidth = 3
-      c.strokeRect(x, y, 44, 91)
-      c.strokeStyle = '#122329'
-      c.strokeRect(x + 1, y + 2, 43, 90)
-    }
-  c.fillStyle = '#b19964'
-  c.fillRect(59, 113, 9, 7)
-  return new T.MeshBasicMaterial({ map: texture })
+// A single footprint and UV space keep both inside corners continuous.
+// The three runs of fascia butt against one another below this surface.
+function courtyardRoof(root: T.Group) {
+  const half = 2 * bay, overhang = .06, depth = 3.166, inset = .814
+  const inner = half - inset, outer = half + depth
+  const front = facadeY - half - overhang, far = facadeY + depth
+  const tip = half + overhang
+  const footprint = new T.Shape()
+  footprint.moveTo(-outer, front)
+    .lineTo(-inner, front).lineTo(-inner, facadeY - inset)
+    .lineTo(inner, facadeY - inset).lineTo(inner, front)
+    .lineTo(outer, front).lineTo(outer, facadeY + overhang)
+    .lineTo(tip, facadeY + overhang).lineTo(tip, far)
+    .lineTo(-tip, far).lineTo(-tip, facadeY + overhang)
+    .lineTo(-outer, facadeY + overhang).closePath()
+
+  const slab = new T.ExtrudeGeometry(footprint, { depth: .136, bevelEnabled: false })
+  const { position, uv } = slab.attributes
+  for (let i = 0; i < position.count; i++) {
+    uv.setXY(i, (position.getX(i) + outer) / (outer * 2), (position.getY(i) - front) / (far - front))
+  }
+  piece(root, slab, concrete(false), 0, 0, patio + 2.33).castShadow = false
 }
 
 export function courtyard(parent: T.Group) {
   const root = group(parent)
-  const plaster = stucco(),
-    bright = windowGlass(true),
-    dusk = windowGlass(false)
+  const rooms = guestRooms(root, bay)
+  const panels: T.Matrix4[] = []
   const sky = new T.ShaderMaterial({
     side: T.BackSide,
     depthWrite: false,
@@ -232,17 +220,17 @@ export function courtyard(parent: T.Group) {
   dome.renderOrder = -1
   duskHills(root)
   palms(root)
+  courtyardRoof(root)
   // Batch trim, reveals, doors, fixtures and seating by finish, across all three wings.
   const groups = new Map<T.Material, T.Matrix4[]>()
   const matte = (color: number) => new T.MeshLambertMaterial({ color })
-  const paint = matte(0x377f7c),
-    trim = matte(0xfce7c4),
-    roof = concrete(false),
+  const trim = matte(0xfce7c4),
     frame = matte(0x657373)
   const shade = matte(0x203136),
-    door = doors(),
+    door = matte(0x254249),
     chrome = matte(0xd7c8ab)
   const lamp = new T.MeshBasicMaterial({ color: 0xffeca6 })
+  const pane = new T.MeshBasicMaterial({ color: 0xa6ddf4, transparent: true, opacity: .066, depthWrite: false })
   const path = concrete(true),
     warmPath = concrete(true, true),
     line = matte(0x736052),
@@ -259,13 +247,15 @@ export function courtyard(parent: T.Group) {
       batch.push(new T.Matrix4().makeScale(w, d, h).setPosition(x, y, z).premultiply(transform))
     }
     const w = count * bay
-    part(paint, 0, 1.49, 1.13, w, 2.97, 2.49)
-    part(roof, 0, 1.176, 2.398 + Math.abs(angle) * 0.003, w + 0.12, 3.98, 0.136)
-    const end = -Math.sign(angle) * 0.43
-    const soffit = angle === 0 ? w - 1.6 : w - 0.858
-    part(trim, end, -0.806, 2.418, soffit, 0.086, 0.197)
-    part(frame, end, -0.853, 2.49, soffit, 0.026, 0.022)
-    part(shade, end, -0.687, 2.298, soffit, 0.049, 0.057)
+    function fascia(material: T.Material, offset: number, z: number, width: number, height: number) {
+      const stop = offset + width / 2
+      // The back trim includes both corner caps. End each wing at its face.
+      const span = angle === 0 ? w - 2 * (offset - width / 2) : w - stop
+      part(material, -Math.sign(angle) * stop / 2, -offset, z, span, width, height)
+    }
+    fascia(trim, .806, 2.418, .086, .197)
+    fascia(frame, .853, 2.49, .026, .022)
+    fascia(shade, .687, 2.298, .049, .057)
     part(frame, 0, 3.122, 2.49, w, 0.075, 0.107)
     // The back walk owns both corners. Stop the side slabs at its edge so
     // two coplanar concrete finishes never compete underneath a doormat.
@@ -286,24 +276,35 @@ export function courtyard(parent: T.Group) {
         part(chrome, mid + 0.57, 1.05, 2.716, 0.789, 0.574, 0.047)
         for (let j = 0; j < 4; j++) part(shade, mid + 0.57, 0.775, 2.5 + j * 0.045, 0.662, 0.044, 0.021)
       }
-      // BoxGeometry maps the -Y face across X and Z.
-      part(plaster, mid, -0.006, 1.175, bay, 0.018, 2.35)
-      part(trim, dx, -0.052, 0.999, 0.933, 0.103, 2.006)
-      part(shade, dx, -0.11, 0.973, 0.844, 0.028, 1.946)
-      part(door, dx, -0.127, 0.944, 0.798, 0.022, 1.88)
-      part(chrome, dx + 0.292, -0.154, 0.87, 0.04, 0.055, 0.182)
-      part(chrome, dx + 0.293, -0.191, 0.903, 0.083, 0.068, 0.068)
-      part(soil, dx, -0.379, 0.015, 0.874, 0.466, 0.021)
+      panels.push(new T.Matrix4().makeTranslation(mid, -.015, 0).premultiply(transform))
+      rooms.furnish(transform, mid, i % 2 === 0)
+      part(trim, dx, -.052, .999, .933, .103, 2.006)
+      part(shade, dx, -.11, .973, .844, .028, 1.946)
+      part(door, dx, -.127, .944, .798, .022, 1.88)
+      for (const s of [-1, 1]) {
+        for (const z of [.491, 1.465]) {
+          part(shade, dx + s * .174, -.145, z, .31, .016, .637)
+          part(door, dx + s * .174, -.152, z, .274, .018, .596)
+        }
+      }
+      part(chrome, dx + .292, -.159, .87, .064, .044, .182)
+      part(chrome, dx + .292, -.209, .903, .045, .065, .046)
+      part(chrome, dx + .235, -.244, .903, .17, .032, .036)
+      part(soil, dx, -.379, .017, .874, .466, .022)
+      part(line, dx, -.379, .03, .786, .385, .008)
+      for (let j = 0; j < 8; j++) part(soil, dx, -.529 + .043 * j, .035, .741, .012, .005)
       part(frame, mid - 0.496, -0.075, 1.71, 0.184, 0.146, 0.26)
       part(lamp, mid - 0.496, -0.141, 1.706, 0.147, 0.088, 0.178)
-      part(frame, mid - 0.496, -0.152, 1.823, 0.195, 0.136, 0.062)
+      for (const s of [-1, 1]) {
+        part(frame, mid - .496, -.152, 1.706 + s * .105, .195, .136, .041)
+        part(frame, mid - .496 + s * .076, -.18, 1.706, .017, .038, .185)
+      }
       // Sliding windows, recessed reveals, sills and a louvered A/C under each window.
-      part(shade, wx, -0.04, 1.24, 1.85, 0.067, 1.31)
-      part(i % 2 === 0 ? bright : dusk, wx, -0.078, 1.24, 1.73, 0.04, 1.199)
       for (const k of [-1, 1]) {
         part(trim, wx + k * 0.893, -0.103, 1.24, 0.064, 0.104, 1.317)
         part(trim, wx, -0.105, 1.24 + k * 0.634, 1.83, 0.118, 0.065)
       }
+      part(pane, wx, -.035, 1.24, 1.742, .009, 1.214)
       part(chrome, wx, -0.112, 1.24, 0.04, 0.084, 1.232)
       part(trim, wx, -0.114, 0.59, 1.915, 0.19, 0.059)
       part(frame, wx, -0.052, 0.29, 0.919, 0.12, 0.286)
@@ -316,6 +317,9 @@ export function courtyard(parent: T.Group) {
       }
       if (i % 3 === 1) {
         const seat = mid - 0.237
+        const anchor = group(root, x, y, patio)
+        anchor.rotation.z = angle
+        contact(anchor, seat + .027, -.5, .007, .585, .498, .45)
         part(trim, seat, -0.524, 0.386, 0.475, 0.426, 0.052)
         for (const k of [-1, 1]) {
           part(trim, seat + k * 0.208, -0.68, 0.203, 0.031, 0.029, 0.4)
@@ -329,6 +333,10 @@ export function courtyard(parent: T.Group) {
   }
   wing(0, facadeY, 0, 4)
   for (const side of [-1, 1]) wing(side * bay * 2, facadeY - bay, (-side * Math.PI) / 2, 2)
+  const fronts = new T.InstancedMesh(facadePanel(bay), stucco(), panels.length)
+  panels.forEach((m, i) => fronts.setMatrixAt(i, m))
+  root.add(fronts)
+  rooms.finish()
   for (const [material, matrices] of groups) {
     const batch = new T.InstancedMesh(box, material, matrices.length)
     matrices.forEach((m, i) => batch.setMatrixAt(i, m))

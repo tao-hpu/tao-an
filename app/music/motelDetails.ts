@@ -98,25 +98,33 @@ function drape(parent: T.Group, side: number) {
     shininess: 5,
     specular: 0x15110a,
   })
-  const shape = new T.PlaneGeometry(1, 1, 84, 52)
+  const waist = 1.27, center = 5.09, depth = 1.555
+  const shape = new T.PlaneGeometry(1, 1, 84, 120)
   const pos = shape.attributes.position
   for (let i = 0; i < pos.count; i++) {
-    const u = pos.getX(i) + 0.5,
-      v = pos.getY(i) + 0.5,
-      h = v * 10
-    const pull = Math.exp(-Math.pow((h - 1.22) / 0.72, 2))
-    const fold = Math.sin(u * Math.PI * 10 + 0.65 * pull)
-    pos.setXYZ(
-      i,
-      side * (5.47 - (0.945 - 0.52 * pull + 0.2 * Math.min(1, h / 4.7)) * u),
-      1.556 + 0.06 * (1 - pull * 0.35) * fold + 0.06 * pull - 0.06 * Math.cos(6 * u),
-      h + 0.061 + 0.019 * fold,
-    )
+    const u = pos.getX(i) + .5, h = (pos.getY(i) + .5) * 10 + .061
+    const pull = Math.exp(-Math.pow((h - waist) / .63, 2))
+    const fold = Math.sin(u * Math.PI * 10 + .65 * pull)
+    const loose = 5.327 - (.86 + .25 * Math.min(1, h / 4.7)) * u
+    const dx = T.MathUtils.lerp(loose - center, .214 * (1 - 2 * u), pull)
+    const dy = (.061 - .023 * pull) * fold - (.054 - .035 * pull) * Math.cos(6 * u)
+    const z = h + .019 * fold
+    // Clamp the folds through the band and one extra row on either side.
+    const squeeze = Math.abs(z - waist) < .18 ? Math.max(1, Math.hypot(dx / .227, dy / .074)) : 1
+    pos.setXYZ(i, side * (center + dx / squeeze), depth + dy / squeeze, z)
   }
   shape.computeVertexNormals()
   piece(parent, shape, cloth, 0, 0, 0).castShadow = false
-  block(parent, paint(0x1f675f), side * 5.25, 1.47, 1.27, 0.53, 0.099, 0.124, 0.039).rotation.y = side * 0.13
-  drum(parent, metal(true), side * 5.19, 1.409, 1.26, 0.055, 0.033).rotation.x = Math.PI / 2
+
+  const tie = group(parent, side * center, depth, waist)
+  const velvet = paint(0x12635c, .055), gold = metal(true)
+  velvet.side = T.DoubleSide
+  const strap = new T.CylinderGeometry(.244, .244, .144, 56, 1, true).rotateX(Math.PI / 2)
+  piece(tie, strap, velvet, 0, 0, 0).scale.y = .38
+  for (const z of [-.063, .063]) rim(tie, gold, 0, 0, z, .244, .008).scale.y = .38
+  block(tie, gold, side * .326, 0, 0, .17, .034, .044, .013)
+  drum(tie, gold, 0, -.098, 0, .053, .018).rotation.x = Math.PI / 2
+  drum(tie, velvet, 0, -.109, 0, .034, .01).rotation.x = Math.PI / 2
   contact(parent, side * 5, 1.55, 0.004, 0.89, 0.26, 0.37)
 }
 
@@ -227,7 +235,7 @@ function telephone(parent: T.Group) {
 }
 
 function birdOfParadise(parent: T.Group) {
-  const pot = group(parent, 3.935, 1.218, 0)
+  const pot = group(parent, 4.092, 1.236, 0)
   pot.scale.setScalar(0.76)
   contact(pot, 0.035, -0.052, 0.005, 0.82, 0.74, 0.47, true)
   const glaze = paint(0x11736b, 0.35),
@@ -287,13 +295,13 @@ function birdOfParadise(parent: T.Group) {
     ctx.fillStyle = g
     ctx.fillRect(0, 0, 512, 1024)
     for (const s of [-1, 1])
-      for (let k = 0; k < 148; k++) {
-        const y = k * 8
+      for (let k = 0; k < 90; k++) {
+        const y = k * 14
         ctx.beginPath()
         ctx.moveTo(256, y)
         ctx.quadraticCurveTo(256 + 124 * s, y - 37, 256 + 260 * s, y - 165)
-        ctx.lineWidth = 1 + rnd() * 4
-        ctx.strokeStyle = k % 3 ? '#d5d08251' : '#17281d47'
+        ctx.lineWidth = 2 + rnd() * 4
+        ctx.strokeStyle = k % 3 ? '#d5d08235' : '#17281d36'
         ctx.stroke()
       }
     ctx.fillStyle = '#c4ce72'
@@ -310,32 +318,34 @@ function birdOfParadise(parent: T.Group) {
       ctx.fill()
       ctx.restore()
     }
-    return new T.MeshPhongMaterial({
+    return new T.MeshLambertMaterial({
       map: texture,
-      alphaTest: 0.38,
+      alphaTest: .38,
+      alphaToCoverage: true,
       side: T.DoubleSide,
-      shininess: 20,
-      specular: 0x142119,
     })
   })
-  const stems = paint(0x4f8639)
+  const stems = new T.MeshLambertMaterial({ color: 0x4f8639 })
+  const fronds: { branch: T.Group; blade: T.Mesh }[] = []
   for (const [i, [angle, length, height, width, bend]] of [
     [2.88, 1.19, 0.72, 0.225, 0.74],
     [4.26, 1.14, 0.9, 0.234, 0.78],
-    [5.42, 1.15, 1.34, 0.238, 0.68],
-    [0.37, 0.87, 1.86, 0.234, 0.62],
-    [2.24, 1.02, 1.75, 0.258, 0.49],
+    [5.33, .88, 1.27, .207, .64],
+    [.26, .78, 1.8, .21, .61],
+    [2.58, .93, 1.75, .224, .49],
     [3.24, 1.03, 1.99, 0.254, 0.44],
     [5.81, 0.69, 2.13, 0.22, 0.34],
     [4.72, 0.93, 1.64, 0.207, 0.57],
-    [0.1, 1, 1.02, 0.184, 0.704],
+    [.037, .87, 1.03, .18, .67],
   ].entries()) {
     const branch = group(pot, 0, 0, 0.581)
     branch.rotation.z = angle
     const mid = (t: number) =>
       new T.Vector3(length * (0.1 + 0.9 * t * t), 0.1 * Math.sin(t * 4), height * t + bend * Math.sin(t * Math.PI))
     const stem = new T.CatmullRomCurve3([mid(0), mid(0.13), mid(0.27), mid(0.41)])
-    piece(branch, new T.TubeGeometry(stem, 12, 0.018, 6, false), stems, 0, 0, 0)
+    // The desk caches its shadow map between stylus movements. Moving
+    // foliage casts onto the desk but never samples a stale self-shadow.
+    piece(branch, new T.TubeGeometry(stem, 12, .018, 6, false), stems, 0, 0, 0).receiveShadow = false
     const leaf = new T.PlaneGeometry(1, 1, 12, 36),
       pos = leaf.attributes.position
     for (let j = 0; j < pos.count; j++) {
@@ -354,7 +364,15 @@ function birdOfParadise(parent: T.Group) {
       )
     }
     leaf.computeVertexNormals()
-    piece(branch, leaf, foliage[i % 3], 0, 0, 0)
+    const bent = pos.clone()
+    for (let j = 0; j < pos.count; j++) {
+      const tip = leaf.attributes.uv.getY(j) ** 2
+      bent.setXYZ(j, pos.getX(j), pos.getY(j) + .089 * tip, pos.getZ(j) + .072 * tip)
+    }
+    leaf.morphAttributes.position = [bent]
+    const blade = piece(branch, leaf, foliage[i % 3], 0, 0, 0)
+    blade.receiveShadow = false
+    fronds.push({ branch, blade })
   }
   // One orange and cobalt flower extending above the fan of leaves.
   const stalk = new T.CatmullRomCurve3([
@@ -379,11 +397,19 @@ function birdOfParadise(parent: T.Group) {
     petal.rotation.z = k === 0 ? -1.08 : 1.13 + 0.16 * k
     petal.rotation.x = k < 2 ? 0.29 : 0.56 + 0.19 * (k - 2)
   }
+  return (time: number, wind: number) => {
+    fronds.forEach(({ branch, blade }, i) => {
+      const flutter = Math.sin(2.31 * time + i * 2.4)
+      branch.rotation.y = .023 * wind
+      branch.rotation.x = .012 * wind + .005 * flutter
+      blade.morphTargetInfluences![0] = .69 * wind + .27 * flutter
+    })
+    flower.rotation.y = .079 * wind
+  }
 }
 
 export function deskEnds(parent: T.Group) {
-  birdOfParadise(parent)
-  return telephone(parent)
+  return { plant: birdOfParadise(parent), phone: telephone(parent) }
 }
 
 export function poolside(parent: T.Group, trim: T.Material) {

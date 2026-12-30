@@ -490,6 +490,7 @@ export default function Player({ album, initialTrack, initialRoom = false }: {
           <div className="artwork">
             <VinylViewer album={album} index={index} turning={advancing || cuing} still={still} room={room} cameraMode={room ? camera : 'fixed'} onReady={setModeled}
               actions={{ toggle, dial: () => setPhone(true), stopFilm: () => setCamera('fixed'), select: selectTrack, landed, lift: () => { if (audio.current && !audio.current.paused) start() }, inspect: () => switchRoom(false),
+                elapsed: () => audio.current?.currentTime ?? 0,
                 progress: () => (audio.current?.currentTime ?? 0) / duration, seek: ratio => seek(duration * ratio) }}
               inCut={!!inCut} half={!!half} pause={stop}>
               <RecordStage id="record" className={'record' + (inCut ? ' in-cut' : '') + (half ? ' half' : '')}>

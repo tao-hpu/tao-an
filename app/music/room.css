@@ -305,5 +305,6 @@ body:has(nextjs-portal) .tao-music .room-on #deck { padding-left: max(74px,var(-
 .tao-music .room-on .quote { font-size: 36px; }
 .tao-music .room-on .tracklist { margin: 22px 0; padding: 0; }
 .tao-music .room-on .track-title { font-size: 17px; }
+.tao-music .room-on .track { padding-block: clamp(7px, 1.15vh, 12px); }
 .tao-music .room-on .chapters { grid-template-columns: 1fr 1fr; }
 .tao-music .room-on .chapters button { font-size: 14px; }

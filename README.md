@@ -36,13 +36,21 @@ pnpm serve      # serve out/ locally
   SHE DID THE REST. Each track occupies a band on one pressing. The arm lifts,
   moves and lowers before the selected preview starts at its first sample.
   Drag the stylus across bands to cue a different track at a specific position.
-  The pool, floating ice and bubbles move at rest unless the listener prefers reduced motion.
+  Hover a row on the printed track list to see the full title and duration.
+  The pool, floating ice, bubbles, leaves and swim shorts move at rest
+  unless the listener prefers reduced motion. The stems pivot in the pot
+  and the swim shorts stay pinned at the rail. Keep the window end of
+  the rail clear of the leaves throughout their sway. The leaves cast
+  shadows but skip the desk's cached shadow map when shading the blades.
   Fixed frames both walls. The violin, bow and door hanger hang on the left.
   The navy swim shorts dry on the brass rail on the right. Use the 12-inch
   record as the scale reference for interior props, including the 59 cm
   violin and 74 cm bow. The cm helper in motelParts.ts converts to scene units.
   Explore keeps the camera between the side walls. The third cinematic shot
   cuts to the pool to show the one-storey courtyard from water level.
+  The windows open onto eight furnished rooms. The furniture shares a
+  static mesh with baked lamplight. One continuous roof covers the three
+  wings. The ridges beyond the roof share a single terrain mesh.
   Camera opens in Fixed. Choose Explore to drag to orbit, Shift-drag to pan
   and scroll to zoom. Fixed or Escape restores the original framing.
   Cinematic is opt-in. It cycles through six level shots, about 19 seconds
@@ -52,6 +60,13 @@ pnpm serve      # serve out/ locally
   with SHE DID THE REST. The swim shorts and floats play A LITTLE LOUDER.
   The violin plays WHERE’S YOUR FRIEND? and the napkin plays TABLE FOR THREE.
   The red cowboy hat above the swim shorts plays OFF THE RECORD.
+  Click the red glasses case for EXACTLY MY TYPE. At “Black frames,
+  pink pool” the lenses catch a glint and the pool lining turns pale
+  pink beneath the water. The room lighting stays the same.
+  Click the ice bucket for OUT BACK, the cassette player for SAVE ME
+  THIS DANCE or the desk bell for the title track. The bell compresses
+  on press, springs back on release and follows the eight hits leading
+  into “Nine songs.”
   The note under the napkin opens the same local keypad as the desk phone.
   Dial 419 and press # to play the whisper from the second preview.
   Try both sunglasses, the sunscreen cap and the reversible door sign.

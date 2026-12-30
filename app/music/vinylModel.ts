@@ -84,9 +84,15 @@ function jacket(album: Album, cover: HTMLImageElement, images: HTMLImageElement[
   const group = new T.Group()
   const card = new T.MeshPhongMaterial({ color: 0xeee8db })
   const lining = new T.MeshPhongMaterial({ color: 0xafa692 })
-  // Two sheets, a closed spine and two folded seams. The right hand edge is open.
+  // Print directly on the outside faces. A second plane over the card fights
+  // for depth at room distance, especially at grazing angles.
+  const photo = new T.Texture(cover)
+  photo.needsUpdate = true
+  const front = paper(photo)
+  const back = paper(backPrint(album, images))
   for (const side of [-1, 1]) {
-    const sheet = slab(2, 2, .013, card, .005)
+    const surfaces = [card, card, card, card, side === 1 ? front : card, side === -1 ? back : card]
+    const sheet = new T.Mesh(new RoundedBoxGeometry(2, 2, .013, 2, .005), surfaces)
     sheet.position.z = side * .032
     const seam = slab(1.993, .018, .052, lining, .005)
     seam.position.y = side * .99
@@ -98,10 +104,6 @@ function jacket(album: Album, cover: HTMLImageElement, images: HTMLImageElement[
   const title = facing(group, 1.992, .075, spinePrint(album), 0)
   title.position.x = -1.006
   title.rotation.set(0, -Math.PI / 2, -Math.PI / 2)
-  const photo = new T.Texture(cover)
-  photo.needsUpdate = true
-  const front = facing(group, 1.99, 1.99, photo, .0388)
-  facing(group, 1.99, 1.99, backPrint(album, images), -.0388, true)
   return { group, front, photo }
 }
 
@@ -167,7 +169,7 @@ export function makeRecord(album: Album, cover: HTMLImageElement, images: HTMLIm
 
   // The silent film and animated prints share the same sleeve texture.
   function screen(source: HTMLElement | null) {
-    sleeve.front.material.map = source ? film.texture : sleeve.photo
+    sleeve.front.map = source ? film.texture : sleeve.photo
     if (!source) return
     const ctx = film.ctx
     const art = source.querySelector('canvas')
@@ -214,8 +216,10 @@ export function makeRecord(album: Album, cover: HTMLImageElement, images: HTMLIm
     scene.traverse(obj => {
       if (!(obj instanceof T.Mesh)) return
       obj.geometry.dispose()
-      if (obj.material.map) maps.add(obj.material.map)
-      obj.material.dispose()
+      for (const material of new Set(Array.isArray(obj.material) ? obj.material : [obj.material])) {
+        if (material.map) maps.add(material.map)
+        material.dispose()
+      }
     })
     maps.forEach(map => map.dispose())
   }

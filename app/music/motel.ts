@@ -49,7 +49,10 @@ function walnut() {
 function pool() {
   // Low frequency swells distort two overlapping grids of caustics.
   return new T.ShaderMaterial({
-    uniforms: { phase: { value: 0 } },
+    uniforms: {
+      phase: { value: 0 }, porcelain: { value: 0 },
+      bird: { value: new T.Vector3() }, ring: { value: new T.Vector2() },
+    },
     vertexShader: `
       varying vec2 poolCoord;
       void main() {
@@ -59,6 +62,9 @@ function pool() {
     `,
     fragmentShader: `
       uniform float phase;
+      uniform float porcelain;
+      uniform vec3 bird;
+      uniform vec2 ring;
       varying vec2 poolCoord;
       float ripples(vec2 p) {
         vec2 base = floor(p);
@@ -75,16 +81,43 @@ function pool() {
         }
         return 1.-smoothstep(.01,.148,b-a);
       }
+      // Contact shadow, reflected vinyl and a broken wave train share
+      // the float's world position, even as it drifts and turns.
+      vec3 wake(vec3 water, vec2 local, vec2 slope, float distortion, vec3 tint) {
+        float radius = length(local);
+        float edge = radius-.79+distortion*.24;
+        float shade = 1.-smoothstep(.16,.39,abs(radius-.6));
+        float image = 1.-smoothstep(.16,.33,abs(length(local-.175*slope)-.6+distortion));
+        float ripple = smoothstep(.78,1.,sin(59.*edge-3.4*phase)+distortion)
+          * (1.-smoothstep(.025,.28,abs(edge)));
+        return mix(water*(1.-.49*shade),tint,.32*image)+vec3(.16,.21,.2)*ripple;
+      }
       void main() {
         vec2 p = poolCoord * vec2(2.,3.8);
         p += vec2(sin(2.1*p.y+phase)*.15, sin(1.9*p.x-phase)*.29);
         p.y+=.041*sin(8.*p.x+.21*phase);
         float c=ripples(p), d=ripples(p*1.22+vec2(.15,-.07));
         float w=.47+.21*sin(phase+p.x+sin(p.y))+.11*cos(p.y*1.6+phase);
-        vec3 water=mix(vec3(.003,.123,.181),vec3(.026,.396,.441),w);
+        vec3 eye = cameraPosition - vec3(poolCoord,-1.37);
+        vec3 water = mix(vec3(.003,.123,.181),vec3(.026,.396,.441),w);
+        if (porcelain > 0.) {
+          // Look through the ripples to a fixed ceramic grid on the pool floor.
+          // The entire lining changes together. Reflections stay on the surface.
+          vec3 ray = refract(-normalize(eye), vec3(0.,0.,1.), .75);
+          vec2 floorUV = poolCoord + .6*ray.xy/max(.25,-ray.z);
+          floorUV += .013*vec2(sin(p.y*2.3+phase)+.4*c,cos(p.x*2.8-phase)+.3*d);
+          vec2 tileUV = floorUV / .156;
+          vec2 cell = abs(fract(tileUV)-.5);
+          vec2 blur = max(fwidth(tileUV)*.48, vec2(.012));
+          vec2 seams = smoothstep(.472-blur,.49+blur,cell);
+          float grout = max(seams.x,seams.y)*(1.-smoothstep(.22,.64,max(blur.x,blur.y)));
+          float variation = fract(sin(dot(floor(tileUV),vec2(27.4,13.1)))*128.15);
+          vec3 ceramic = vec3(.79,.46,.596)*(.9+.16*w+.046*variation);
+          ceramic = mix(ceramic, vec3(.89,.824,.83), grout*.44);
+          water = mix(water,ceramic,porcelain);
+        }
         water += vec3(.27,.44,.37)*(.26*c+.14*d+.36*c*d);
         // Project the reflected ray onto the plane of the far row of rooms.
-        vec3 eye=cameraPosition-vec3(poolCoord,-1.37);
         float t=(${facadeY}-poolCoord.y)/max(.25,-eye.y);
         float x=poolCoord.x-eye.x*t+.104*sin(p.x*3.+phase)*sin(p.y*2.)+.078*c;
         float h=t*eye.z+.094*sin(p.y*6.+phase)+.07*d;
@@ -92,10 +125,18 @@ function pool() {
         float room=mod(floor(x/${bay}),2.);
         float glass=(1.-smoothstep(.76,.91,abs(unit-2.63)))*(1.-smoothstep(.52,.76,abs(h-1.41)));
         float light=exp(-35.*abs(unit-1.434)-2.*abs(h-1.86));
-        water *= .69+.31*smoothstep(0.,3.,h);
-        water += vec3(.97,.436,.103)*(.28*glass*(1.-room)+.71*light)*(.56+c*.32+w*.38);
+        water *= mix(.69,.875,porcelain) + mix(.31,.125,porcelain)*smoothstep(0.,3.,h);
+        water += vec3(.97,.436,.103)*(.28*glass*(1.-room)+.71*light)*(.56+c*.32+w*.38)*(1.-.67*porcelain);
         water += vec3(.12,.19,.22)*(.32*glass*room+.4*(1.-smoothstep(.02,.185,abs(h-2.56))));
         water *= .48+.52*smoothstep(0.,.27,min(min(6.16-abs(poolCoord.x),poolCoord.y-3.46),${copingY}-poolCoord.y));
+        vec2 slope = eye.xy/max(.18,eye.z);
+        float distortion = .074*(c-d)+.044*sin(6.*p.y+phase+1.6*sin(p.x));
+        vec2 local = poolCoord-bird.xy;
+        vec3 coral = vec3(.67,.046,.134);
+        water = wake(water,local,slope,distortion,coral);
+        water = wake(water,(poolCoord-ring)/.85,slope,-distortion,vec3(.49,.012,.04));
+        vec2 head = local - 1.12*slope - mat2(cos(bird.z),sin(bird.z),-sin(bird.z),cos(bird.z))*vec2(.81,-.12);
+        water = mix(water,coral,.23*(1.-smoothstep(.07,.34,length(head)+distortion)));
         gl_FragColor=vec4(water,1.);
         #include <colorspace_fragment>
       }
@@ -172,19 +213,25 @@ function windowSeat(parent: T.Group) {
   const mid = (near + copingY) / 2
   piece(parent, new T.PlaneGeometry(edge * 2, depth), water, 0, mid, -1.37)
   const concrete = paint(0xc7aa8c)
-  const blue = paint(0x277587)
+  const tileWall = paint(0x277587)
+  const original = tileWall.color.clone(), porcelain = new T.Color(0xffc8df)
+  function setPorcelain(amount: number) {
+    if (water.uniforms.porcelain.value === amount) return
+    water.uniforms.porcelain.value = amount
+    tileWall.color.lerpColors(original, porcelain, amount)
+  }
   poolside(parent, trim)
   courtyard(parent)
   for (const side of [-1, 1]) {
     block(parent, concrete, side * (edge + 1.1), mid, -1.354, 2.2, depth + 0.04, 0.294)
-    block(parent, blue, side * edge, mid, -1.291, 0.066, depth, 0.164)
+    block(parent, tileWall, side * edge, mid, -1.291, 0.066, depth, 0.164)
     block(parent, trim, side * (edge + 0.077), mid, -1.202, 0.249, depth, 0.042, 0.009)
   }
   block(parent, concrete, 0, 2.511, -1.284, 16, 1.84, 0.15)
   block(parent, concrete, 0, copingY + 1.75, -1.36, 16, 3.5, 0.307)
-  block(parent, blue, 0, copingY, -1.291, edge * 2, 0.044, 0.167)
+  block(parent, tileWall, 0, copingY, -1.291, edge * 2, 0.044, 0.167)
   const coping = new T.InstancedMesh(new T.BoxGeometry(0.393, 0.242, 0.044), trim, 31)
-  const tile = new T.InstancedMesh(new T.BoxGeometry(0.094, 0.025, 0.152), blue, 124)
+  const tile = new T.InstancedMesh(new T.BoxGeometry(0.094, 0.025, 0.152), tileWall, 124)
   const joint = new T.Matrix4()
   for (let i = 0; i < 31; i++) {
     coping.setMatrixAt(i, joint.makeTranslation((i - 15) * 0.398, copingY + 0.078, -1.199))
@@ -194,7 +241,7 @@ function windowSeat(parent: T.Group) {
   parent.add(coping, tile)
   for (let i = -17; i <= 17; i++) {
     block(parent, trim, i * 0.402, 3.374, -1.202, 0.396, 0.29, 0.036, 0.012)
-    block(parent, blue, i * 0.402, 3.465, -1.18, 0.396, 0.034, 0.008)
+    block(parent, tileWall, i * 0.402, 3.465, -1.18, 0.396, 0.034, 0.008)
   }
   // The two ladder rails dip below the water line. Rubber feet sit on the coping.
   const chrome = metal()
@@ -211,7 +258,7 @@ function windowSeat(parent: T.Group) {
   }
   for (const z of [-1.262, -1.07]) block(parent, trim, -2.085, 3.695, z, 0.586, 0.108, 0.031, 0.012)
   shadeOnDesk(parent)
-  return water
+  return { water, setPorcelain }
 }
 
 function keySet(parent: T.Group) {
@@ -279,19 +326,20 @@ function keySet(parent: T.Group) {
   return { root: key, fob: tag }
 }
 
-const paperWidth = 1.755
-const paperHeight = 2.387
+const paperWidth = 2.04
+const paperHeight = 3.24
+const printHeight = 1440
 export function stationery(parent: T.Group, album: Album) {
-  // Draw and raycast in the same 900 × 1224 print coordinates.
-  const firstRow = 464
-  const rowHeight = Math.min(148, 550 / album.tracks.length)
-  const slip = group(parent, 2.64, 0.087, 0.015)
-  slip.rotation.z = -0.078
+  // Drawing and hit testing share the longer sheet's coordinate system.
+  const firstRow = 314
+  const rowHeight = (printHeight - firstRow - 126) / album.tracks.length
+  const slip = group(parent, 2.679, 0.015, 0.015)
+  slip.rotation.z = -0.035
   contact(slip, 0.018, -0.015, -0.013, paperWidth, paperHeight, 0.31)
   const stock = paint(0xf3e8cb)
   const copies = block(slip, stock, 0.006, -0.012, -0.008, paperWidth, paperHeight, 0.012, 0.004)
   copies.rotation.z = 0.029
-  const { ctx, texture } = print(900, 1224)
+  const { ctx, texture } = print(900, printHeight)
   const sheet = piece(
     slip,
     new T.PlaneGeometry(paperWidth, paperHeight),
@@ -308,8 +356,8 @@ export function stationery(parent: T.Group, album: Album) {
     if (previous === signature) return
     previous = signature
     ctx.fillStyle = '#fff8df'
-    ctx.fillRect(0, 0, 900, 1224)
-    const rule = (y: number, w = 2) => ctx.fillRect(58, y, 784, w)
+    ctx.fillRect(0, 0, 900, printHeight)
+    const rule = (y: number, w = 2) => ctx.fillRect(34, y, 832, w)
     const type = (s: string, font: string, x: number, y: number, width = 780) => {
       ctx.font = font
       ctx.fillText(s, x, y, width)
@@ -327,8 +375,7 @@ export function stationery(parent: T.Group, album: Album) {
     rule(195, 6)
     rule(209)
     ctx.fillStyle = ink
-    type(album.title, '900 88px "Avenir Next Condensed", Impact, sans-serif', 51, 345)
-    type(album.tagline, 'italic 44px Georgia, serif', 59, 416)
+    type(album.title, '900 69px "Avenir Next Condensed", Impact, sans-serif', 36, 285, 827)
     album.tracks.forEach((song, i) => {
       const y = firstRow + rowHeight * i + (rowHeight - 148) / 2
       const top = firstRow + rowHeight * i
@@ -336,50 +383,36 @@ export function stationery(parent: T.Group, album: Album) {
       rule(top)
       if (hover === i) {
         ctx.fillStyle = '#f8e0c6'
-        ctx.fillRect(58, top + 3, 784, rowHeight - 5)
+        ctx.fillRect(34, top + 2, 832, rowHeight - 3)
       }
       ctx.fillStyle = i === index || hover === i ? red : ink
-      type(String(i + 1).padStart(2, '0'), 'bold 40px Menlo, monospace', 60, y + 91)
-      type(song.title, '900 59px "Avenir Next Condensed", Impact, sans-serif', 162, y + 94, 529)
+      type(String(i + 1).padStart(2, '0'), 'bold 44px Menlo, monospace', 49, y + 91)
+      type(song.title, '800 73px "Avenir Next Condensed", Impact, sans-serif', 135, y + 100, 720)
       if (index === i) {
         ctx.save()
-        ctx.translate(85, y + 75)
+        ctx.translate(76, y + 75)
         ctx.rotate(-0.21)
         ctx.beginPath()
-        ctx.ellipse(0, 0, 44, 34, 0, 0, Math.PI * 2)
+        ctx.ellipse(0, 0, 42, 36, 0, 0, Math.PI * 2)
         ctx.lineWidth = 6
         ctx.stroke()
         ctx.restore()
-        if (playing) for (let k = 0; k < 3; k++) ctx.fillRect(715 + k * 28, y + 57 - 9 * k, 15, 34 + 18 * k)
-        else {
-          ctx.beginPath()
-          ctx.moveTo(731, y + 47)
-          ctx.lineTo(774, y + 75)
-          ctx.lineTo(731, y + 103)
-          ctx.fill()
+        if (playing) {
+          for (let k = 0; k < 3; k++) ctx.fillRect(12 + k * 8, y + 59 - 5 * k, 5, 32 + 10 * k)
         }
-      } else {
-        const seconds = Math.round(song.length)
-        type(
-          Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0'),
-          '40px Menlo, monospace',
-          717,
-          y + 89,
-        )
       }
     })
     ctx.fillStyle = ink
     rule(firstRow + album.tracks.length * rowHeight)
     ctx.fillStyle = red
-    type('TAO HAI', '900 68px "Avenir Next Condensed", Impact, sans-serif', 56, 1101)
+    type('TAO HAI', '900 56px "Avenir Next Condensed", Impact, sans-serif', 37, 1392)
     ctx.textAlign = 'right'
-    type('33⅓ RPM', 'bold 40px Menlo, monospace', 837, 1099)
-    rule(1133, 6)
-    rule(1147)
+    type('33⅓ RPM', 'bold 40px Menlo, monospace', 865, 1390)
+    rule(1412, 5)
     texture.needsUpdate = true
   }
   function row(uv: T.Vector2) {
-    const i = Math.floor(((1 - uv.y) * 1224 - firstRow) / rowHeight)
+    const i = Math.floor(((1 - uv.y) * printHeight - firstRow) / rowHeight)
     return i >= 0 && i < album.tracks.length ? i : -1
   }
   return { sheet, draw, row }
@@ -389,8 +422,8 @@ export function roomSet(album: Album) {
   const scene = new T.Scene()
   scene.background = new T.Color(0x8cd5df)
   const desk = group(scene)
-  const water = windowSeat(desk)
-  const phone = deskEnds(desk)
+  const { water, setPorcelain } = windowSeat(desk)
+  const { phone, plant } = deskEnds(desk)
   const key = keySet(desk)
   const note = stationery(desk, album)
   const light = new T.DirectionalLight(0xfff4df, 2.07)
@@ -402,6 +435,7 @@ export function roomSet(album: Album) {
   light.shadow.bias = -0.00012
   light.shadow.normalBias = 0.003
   light.shadow.radius = 3
-  scene.add(new T.HemisphereLight(0xfffdf8, 0xd1cad2, 1.42), light)
-  return { scene, desk, key, note, light, water, phone }
+  const sky = new T.HemisphereLight(0xfffdf8, 0xd1cad2, 1.42)
+  scene.add(sky, light)
+  return { scene, desk, key, note, light, water, setPorcelain, phone, plant }
 }

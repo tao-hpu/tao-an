@@ -245,15 +245,54 @@ export function privacy(parent: T.Group) {
 }
 
 export function shades(parent: T.Group, amber: boolean) {
-  const frame = group(parent, amber ? -4.371 : 4.225, amber ? 1.327 : -0.164, 0.113)
+  const frame = group(parent, amber ? -4.371 : 4.357, amber ? 1.204 : -.161, amber ? .113 : .301)
   frame.scale.setScalar(cm(14.5) / 1.09)
   frame.rotation.z = amber ? -0.083 : -0.32
   const rimMat = amber ? metal(true) : paint(0x1f1712, 0.36)
-  const lens = new T.MeshPhongMaterial({
-    color: amber ? 0x5f2c1b : 0x11212a,
-    specular: 0x545965,
-    transparent: true,
-    opacity: 0.894,
+  // Map the reflected view direction on a shallow convex lens. A broad sky,
+  // the window reveal and the pool light move with the eye, without a second render.
+  const lens = new T.ShaderMaterial({
+    uniforms: {
+      tint: { value: new T.Color(amber ? 0x522119 : 0x0d1824) },
+      gleam: { value: 0 },
+    },
+    vertexShader: `
+      varying vec3 world, lensNormal;
+      varying vec2 pane;
+      void main() {
+        world = (modelMatrix * vec4(position, 1.)).xyz;
+        pane = position.xy / vec2(.24, .19);
+        lensNormal = mat3(modelMatrix) * vec3(.29*pane.x, .33*pane.y-.16, 1.);
+        gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.);
+      }`,
+    fragmentShader: `
+      uniform vec3 tint;
+      uniform float gleam;
+      varying vec3 world, lensNormal;
+      varying vec2 pane;
+      void main() {
+        vec3 eye = normalize(cameraPosition - world);
+        vec3 normal = normalize(lensNormal);
+        vec3 ray = reflect(-eye, normal);
+        float angle = 1. - clamp(dot(eye, normal), 0., 1.);
+        vec2 hit = world.xz + ray.xz * ((1.91-world.y) / max(.04,ray.y));
+        float edge = 1.-smoothstep(4.46,4.79,abs(hit.x));
+        float post = min(abs(hit.x+4.18),abs(hit.x-3.43));
+        float windowLight = edge * smoothstep(.02,.106,post) * smoothstep(.12,.42,hit.y) * smoothstep(.04,.31,ray.y);
+        vec3 pool = vec3(.023,.23,.28);
+        vec3 horizon = vec3(.94,.59,.31);
+        vec3 sky = mix(horizon, vec3(.19,.34,.5),smoothstep(.13,.87,ray.z));
+        vec3 light = mix(pool, vec3(.085,.122,.135), smoothstep(-.23,.015,ray.z));
+        light = mix(light, sky, smoothstep(.045,.18,ray.z));
+        vec3 room = mix(vec3(.015,.008,.011),vec3(.22,.132,.071),smoothstep(.48,1.,ray.z));
+        vec3 body = tint * (1.17-.69 * smoothstep(-.75,.98,pane.y));
+        float glint = exp(-39.*pow(abs(ray.z-.17),2.)-9.*pow(abs(ray.x+.24),2.));
+        vec3 reflected = mix(room,light,windowLight) * (.28+.48*angle);
+        vec3 c = body + reflected + horizon*glint*(.21+.57*gleam)*windowLight;
+        c += vec3(.055,.052,.05)*gleam + vec3(.094,.07,.05)*pow(angle,3.);
+        gl_FragColor = vec4(c,1.);
+        #include <colorspace_fragment>
+      }`,
   })
   for (const s of [-1, 1]) {
     const edge = new T.Shape()
@@ -281,13 +320,12 @@ export function shades(parent: T.Group, amber: boolean) {
     block(glass, metal(true), -0.192, 0.125, 0.049, 0.041, 0.018, 0.012, 0.004)
     const arm = block(frame, rimMat, 0.099 * s, -0.015, -0.082, 0.866, 0.051, 0.043, 0.013)
     arm.rotation.z = s * 0.29
-    const sheen = new T.MeshBasicMaterial({ color: 0xfff9d6, opacity: 0.254, transparent: true })
-    for (let i = 0; i < 2; i++)
-      block(glass, sheen, -0.086 + i * 0.061, 0.018, 0.048, i ? 0.013 : 0.04, 0.234, 0.004).rotation.z = -0.48
   }
   block(frame, rimMat, 0, 0.063, 0.013, 0.174, 0.043, 0.034, 0.016)
   contact(frame, 0.008, -0.014, -0.11, 1.128, 0.46, 0.4)
-  return frame
+  return { frame, reflect(gleam: number) {
+    lens.uniforms.gleam.value = gleam
+  } }
 }
 
 export function sunscreen(parent: T.Group) {
@@ -336,7 +374,7 @@ export function sunscreen(parent: T.Group) {
 }
 
 export function napkin(parent: T.Group) {
-  const base = group(parent, 2.565, -1.814, 0.036)
+  const base = group(parent, 2.565, -2.193, 0.036)
   base.rotation.z = -0.14
   const shadow = contact(base, 0.02, -0.023, -0.03, 1.22, 0.893, 0.31)
   const note = group(base, 0, 0, -0.026)

@@ -10,30 +10,64 @@ function bulge(parent: T.Object3D, mat: T.Material, at: XYZ, size: XYZ) {
   return obj
 }
 
-// A swept, tapered section is used for the inflatable bird's neck and beak.
-function sweep(parent: T.Group, material: T.Material, points: XYZ[], radii: number[]) {
-  const curve = new T.CatmullRomCurve3(points.map((p) => new T.Vector3(...p)))
-  const path = new T.TubeGeometry(curve, 40, 1, 24, false)
-  const v = path.attributes.position
-  const point = new T.Vector3(),
-    p = new T.Vector3()
-  for (let k = 0; k <= 40; k++) {
-    curve.getPointAt(k / 40, point)
-    const t = (k / 40) * (radii.length - 1),
-      a = Math.floor(t)
-    const r = T.MathUtils.lerp(radii[a], radii[Math.min(radii.length - 1, a + 1)], t - a)
-    for (let j = k * 25; j < (k + 1) * 25; j++) {
-      p.fromBufferAttribute(v, j).sub(point).multiplyScalar(r).add(point)
-      v.setXYZ(j, p.x, p.y, p.z)
+// Loft the two profiles of the inflatable from its collar to the tip of
+// the bill. Each section gives the outer XZ, inner XZ, centre Y and half width.
+function flamingoNeck(toy: T.Group, pink: T.Color, ivory: T.Color, black: T.Color) {
+  const sections = [
+    [.343, .251, .705, .034, -.032, .211],
+    [.506, .455, .862, .312, -.062, .174],
+    [.558, .552, .814, .599, -.083, .123],
+    [.509, .681, .722, .727, -.096, .113],
+    [.433, .852, .656, .894, -.107, .111],
+    [.436, 1.064, .661, .995, -.116, .116],
+    [.557, 1.243, .698, 1.001, -.122, .137],
+    [.695, 1.337, .742, .982, -.125, .155],
+    [.806, 1.363, .806, .975, -.126, .166],
+    [.887, 1.349, .887, .989, -.126, .155],
+    [.961, 1.301, .961, 1.035, -.132, .116],
+    [1.002, 1.261, .989, 1.053, -.139, .106],
+    [1.113, 1.222, 1.044, 1.032, -.149, .096],
+    [1.201, 1.132, 1.077, 1.003, -.158, .087],
+    [1.218, 1.009, 1.098, .965, -.168, .061],
+    [1.179, .929, 1.097, .927, -.174, .036],
+    [1.107, .903, 1.106, .904, -.176, .001],
+  ]
+  const curve = (lower: boolean) => new T.CatmullRomCurve3(
+    sections.map(([x, z, u, v, y, r]) => lower ? new T.Vector3(u, v, r) : new T.Vector3(x, z, y)),
+    false, 'catmullrom', .43,
+  )
+  const back = curve(false), chest = curve(true)
+  const positions: number[] = [], tint: number[] = [], indices: number[] = []
+  const count = 40, steps = (sections.length - 1) * 6
+  for (let i = 0; i <= steps; i++) {
+    const a = back.getPoint(i / steps), b = chest.getPoint(i / steps)
+    const color = pink.clone().lerp(ivory, T.MathUtils.smoothstep(i, 61, 62))
+      .lerp(black, T.MathUtils.smoothstep(i, 75, 76))
+    for (let j = 0; j < count; j++) {
+      const phi = j / count * tau
+      const u = .5 + .5 * Math.cos(phi)
+      positions.push(T.MathUtils.lerp(b.x, a.x, u), a.z + b.z * Math.sin(phi), T.MathUtils.lerp(b.y, a.y, u))
+      tint.push(color.r, color.g, color.b)
+      if (i === steps) continue
+      const left = i * count + j, right = i * count + (j + 1) % count
+      indices.push(left, left + count, right, right, left + count, right + count)
     }
   }
-  path.computeVertexNormals()
-  return piece(parent, path, material, 0, 0, 0)
+  const skin = new T.BufferGeometry()
+  skin.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
+  skin.setAttribute('color', new T.Float32BufferAttribute(tint, 3))
+  skin.setIndex(indices)
+  skin.computeVertexNormals()
+  const vinyl = paint(0xffffff, .115)
+  vinyl.vertexColors = true
+  vinyl.shininess = 32
+  piece(toy, skin, vinyl, 0, 0, 0)
 }
+
 function inflatable(parent: T.Group, color: number, clear = false) {
   const base = group(parent)
-  const vinyl = paint(color, 0.62)
-  vinyl.shininess = 81
+  const vinyl = paint(color, clear ? .25 : .125)
+  vinyl.shininess = 32
   if (clear) {
     vinyl.transparent = true
     vinyl.opacity = 0.63
@@ -44,72 +78,47 @@ function inflatable(parent: T.Group, color: number, clear = false) {
   const weld = paint(clear ? 0xf0353e : 0xff93ae, 0.38)
   piece(base, new T.TorusGeometry(0.814, 0.008, 5, 96), weld, 0, 0, 0.098)
   piece(base, new T.TorusGeometry(0.389, 0.006, 5, 96), weld, 0, 0, 0.098)
-  drum(base, weld, 0, 0.602, 0.29, 0.043, 0.027)
-  // A soft submerged shadow and white waterline stay attached to the moving toy.
-  const shade = contact(base, 0.093, -0.072, 0.009, 1.67, 1.57, 0.31, true)
-  shade.renderOrder = 1
-  const foam = new T.MeshBasicMaterial({ color: 0xeaffff, transparent: true, opacity: 0.52, depthWrite: false })
-  for (const a of [0.23, 2.7, 4.15]) {
-    const rip = piece(base, new T.TorusGeometry(0.851, 0.008, 4, 48, 1.15), foam, 0, 0, 0.021)
-    rip.rotation.z = a
-  }
+  const valve = group(base, -.423, -.422, .29)
+  drum(valve, weld, 0, 0, 0, .043, .017)
+  drum(valve, vinyl, 0, 0, .013, .028, .021)
+  drum(valve, weld, 0, 0, .026, .02, .011)
   return base
 }
 function bird(parent: T.Group) {
   const toy = inflatable(parent, 0xff4d85)
-  const pink = paint(0xff5183, 0.38),
-    wing = paint(0xfc3466, 0.22),
-    iv = paint(0xfff0c6, 0.31),
-    black = paint(0x251427, 0.14)
-  sweep(
-    toy,
-    pink,
-    [
-      [0.51, -0.03, 0.11],
-      [0.686, -0.064, 0.39],
-      [0.69, -0.09, 0.56],
-      [0.546, -0.107, 0.846],
-      [0.553, -0.116, 1.025],
-      [0.701, -0.124, 1.16],
-      [0.85, -0.123, 1.16],
-    ],
-    [0.22, 0.173, 0.117, 0.109, 0.12, 0.137, 0.15],
-  )
-  bulge(toy, pink, [0.806, -0.126, 1.169], [0.221, 0.166, 0.194])
-  sweep(
-    toy,
-    iv,
-    [
-      [0.939, -0.143, 1.166],
-      [1.048, -0.148, 1.144],
-      [1.12, -0.159, 1.07],
-    ],
-    [0.118, 0.105, 0.08],
-  )
-  sweep(
-    toy,
-    black,
-    [
-      [1.076, -0.155, 1.12],
-      [1.134, -0.163, 1.045],
-      [1.141, -0.17, 0.971],
-      [1.112, -0.186, 0.913],
-    ],
-    [0.092, 0.083, 0.058, 0.005],
-  )
+  const pink = paint(0xff5882, .13),
+    wing = paint(0xf83f6b, .105),
+    iv = paint(0xfff1d6, .07),
+    black = paint(0x251427, .08)
+  pink.shininess = wing.shininess = 30
+  flamingoNeck(toy, pink.color, iv.color, black.color)
+  const copper = paint(0xa34423, .075), blush = paint(0xff8090, .095)
+  const glint = new T.MeshBasicMaterial({ color: 0xfffcec })
   for (const s of [-1, 1]) {
-    bulge(toy, iv, [0.865, -0.126 + s * 0.149, 1.204], [0.061, 0.012, 0.062])
-    bulge(toy, black, [0.877, -0.126 + s * 0.162, 1.21], [0.036, 0.011, 0.037])
-    bulge(toy, iv, [0.885, -0.126 + s * 0.174, 1.226], [0.011, 0.005, 0.011])
-    const feather = bulge(toy, wing, [-0.165, s * 0.581, 0.28], [0.465, 0.127, 0.158])
-    feather.rotation.y = 0.225
-    feather.rotation.z = s * 0.15
-    for (let i = 0; i < 3; i++) {
-      const rib = bulge(toy, pink, [-0.39 + 0.126 * i, s * 0.681, 0.317], [0.136, 0.03, 0.031])
-      rib.rotation.y = 0.67
+    // Tangent frame on the ellipsoid, with a shallow printed eye and catchlight.
+    const eye = group(toy, .862, -.126 + s * .157, 1.216)
+    eye.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), new T.Vector3(.2, s, .22).normalize())
+    bulge(eye, iv, [0, 0, 0], [.059, .059, .012])
+    bulge(eye, copper, [.006, 0, .009], [.043, .043, .009])
+    bulge(eye, black, [.008, 0, .015], [.035, .035, .008])
+    bulge(eye, glint, [-.005, -s * .014, .022], [.009, .009, .003])
+    bulge(eye, glint, [.022, s * .009, .022], [.004, .004, .002])
+    bulge(toy, copper, [1.048, -.145 + s * .098, 1.155], [.014, .004, .006]).rotation.y = .42
+    const fin = group(toy, -.144, s * .565, .286)
+    fin.rotation.set(0, .18, s * .13)
+    bulge(fin, wing, [0, 0, 0], [.457, .137, .157])
+    for (let i = 0; i < 4; i++) {
+      const x = -.234 + i * .119
+      const y = .137 * Math.sqrt(1 - (x / .457) ** 2)
+      const rib = bulge(fin, i === 3 ? blush : pink, [x, s * (y - .009), .027], [.109 - i * .009, .022, .038])
+      rib.rotation.y = .66
+      rib.rotation.z = -s * x * .72
     }
   }
-  bulge(toy, pink, [-0.674, 0.016, 0.332], [0.25, 0.155, 0.126]).rotation.y = 0.72
+  for (const s of [-1, 0, 1]) {
+    const tail = bulge(toy, s ? wing : pink, [-.669, .103 * s, s ? .31 : .37], [.236, .082, .102])
+    tail.rotation.set(0, s ? .49 : .82, -.29 * s)
+  }
   toy.traverse((o) => {
     o.castShadow = false
   })
@@ -118,13 +127,14 @@ function bird(parent: T.Group) {
 
 // CH03 pool turnaround: plain navy swim shorts, elastic waist and two loose mid-thigh legs.
 function swimShorts(parent: T.Group) {
-  const rail = group(parent, 0.41, cm(51), 0.001)
+  // Offset along the wall to clear the window-side leaf tips at full swing.
+  const rail = group(parent, .91, cm(51), .001)
   const brass = metal(true),
     trim = paint(0xffeac6)
   // Mount the bar slightly open on unequal standoffs so the two leg openings
   // remain distinct when seen obliquely from the deck.
   const theta = 0.189
-  const reach = cm(9.24)
+  const reach = cm(8.8)
   const radius = cm(0.98)
   const bar = group(rail, 0, 0, reach)
   bar.rotation.y = theta
@@ -159,6 +169,7 @@ function swimShorts(parent: T.Group) {
     ctx.fillRect(0, y + 4, 1024, 2)
   }
   const navy = new T.MeshPhongMaterial({ map: texture, side: T.DoubleSide, shininess: 8, specular: 0x171e2b })
+  const legs: T.Mesh[] = []
   // Lay the two halves over the bar. The fold wraps the metal, the hems open into separate legs.
   for (const side of [-1, 1]) {
     const shape = new T.PlaneGeometry(1, 1, 48, 72)
@@ -186,9 +197,22 @@ function swimShorts(parent: T.Group) {
       shape.attributes.uv.setXY(i, (across + 1) / 2, 1 - t)
     }
     shape.computeVertexNormals()
-    piece(bar, shape, navy, 0, 0, 0)
+    // The fabric on and behind the rail stays pinned. Both panels share
+    // the same displacement at the seam until the leg openings divide.
+    const blown = v.clone()
+    for (let i = 0; i < v.count; i++) {
+      const across = 2 * shape.attributes.uv.getX(i) - 1
+      const free = T.MathUtils.smoothstep(1 - shape.attributes.uv.getY(i), .18, 1)
+      const ripple = Math.sin(5 * across + 2 * free)
+      blown.setXYZ(i, v.getX(i) + .059 * free, v.getY(i) + .021 * free * ripple,
+        v.getZ(i) + free * (.105 + .043 * ripple))
+    }
+    shape.morphAttributes.position = [blown]
+    legs.push(piece(bar, shape, navy, 0, 0, 0))
   }
-  return rail
+  return { rail, sway(wind: number) {
+    for (const leg of legs) leg.morphTargetInfluences![0] = wind
+  } }
 }
 
 export function poolToys(parent: T.Group, wall: T.Group) {
@@ -196,7 +220,8 @@ export function poolToys(parent: T.Group, wall: T.Group) {
   const ring = inflatable(parent, 0xff1535, true)
   ring.scale.setScalar(0.85)
   const trunks = swimShorts(wall)
-  function update(t: number) {
+  function update(t: number, wind = 0) {
+    trunks.sway(wind)
     flamingo.position.set(-0.35 + 1.05 * Math.sin(0.136 * t), 5.038 + 0.117 * Math.sin(t * 0.24), -1.367)
     flamingo.rotation.z = -0.27 + 0.32 * Math.sin(0.214 * t)
     flamingo.rotation.x = 0.02 * Math.sin(t * 1.21)
@@ -205,5 +230,5 @@ export function poolToys(parent: T.Group, wall: T.Group) {
     ring.rotation.set(0.022 * Math.sin(t), 0.017 * Math.sin(0.73 * t), t * 0.12)
   }
   update(0)
-  return { trunks, flamingo, ring, update }
+  return { trunks: trunks.rail, flamingo, ring, update }
 }
