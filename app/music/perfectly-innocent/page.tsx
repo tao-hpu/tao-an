@@ -4,7 +4,7 @@ import Player from '../Player'
 import { album } from './record'
 
 const title = album.title + ' · TAO HAI'
-const description = 'Good manners. Dirty mind. Listen to RADIO EDIT, SHE DID THE REST and A LITTLE LOUDER by TAO HAI.'
+const description = 'Good manners. Dirty mind. Listen to TAO HAI’s PERFECTLY INNOCENT, read the liner notes and follow the lyrics.'
 const images = [album.cover]
 const path = '/music/' + album.slug
 

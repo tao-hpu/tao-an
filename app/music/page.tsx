@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { SITE_URL } from '@/lib/site'
 import ArtistLinks from './ArtistLinks'
 import ArtistMark from './ArtistMark'
+import MusicEntry from './MusicEntry'
 import RecordStage from './RecordStage'
 import { album } from './perfectly-innocent/record'
 
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function MusicIndex() {
   return (
-    <div className="catalog wrap">
+    <MusicEntry album={album}><div className="catalog wrap">
       <header className="flex">
         <ArtistMark />
         <a className="home-return" href="/#after-hours">← Tao An</a>
@@ -56,6 +57,6 @@ export default function MusicIndex() {
           ))}
         </ul>
       </main>
-    </div>
+    </div></MusicEntry>
   )
 }

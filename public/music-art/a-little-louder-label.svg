@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="768" viewBox="-256 -256 512 512">
+  <title>A LITTLE LOUDER · TAO HAI</title>
+  <path fill="#fff3d9" d="M-256-256H256V256H-256Z"/>
+  <circle r="232" stroke="#c12c21" stroke-width="26" fill="none" stroke-dasharray="3 15.221"/>
+  <circle r="206" fill="#ca261d"/>
+  <g fill="#fff3d9" font-family="Avenir Next Condensed, Impact, Arial, sans-serif" text-anchor="middle" font-weight="900">
+    <text y="-93" font-size="65" textLength="227" lengthAdjust="spacingAndGlyphs">A LITTLE</text>
+    <text y="-25" font-size="82" textLength="305" lengthAdjust="spacingAndGlyphs">LOUDER</text>
+    <text y="111" font-size="44" textLength="175" lengthAdjust="spacingAndGlyphs">TAO HAI</text>
+    <text x="-115" y="36" font-size="34">03</text>
+    <text x="115" y="36" font-size="34">33⅓</text>
+    <path d="M-12-162 0-188 12-162Z M-52 143H52V148H-52Z"/>
+  </g>
+  <circle r="15" fill="#fff3d9"/>
+</svg>
