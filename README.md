@@ -23,10 +23,14 @@ pnpm serve      # serve out/ locally
 - After hours in About opens TAO HAI at `/music`. Desktop browsers with
   WebGL 2 and a viewport of at least 960 × 580 open Motel 419. Smaller
   screens open the album shelf, also available at `/music?view=albums`.
-  The Motel 419 check-in sign covers the first room load until the artwork
-  and first frame are ready. It skips the shelf and ordinary album links.
-  If WebGL 2 or artwork fails, the player stays in album mode. The sign
-  also clears after 12 seconds if loading stalls.
+  The desktop check-in percentage counts completed steps. WebGL, the 3D module,
+  the album cover and each label, the record, the room and a verified render
+  each count once. A blank frame retries before the player falls back to Album.
+  A stalled renderer in a visible tab gets five seconds after room setup.
+  A 25-second startup deadline also covers stalled downloads.
+  The shelf and direct album links skip check-in. Keep the 1280 px covers
+  for liner notes. For a photographic label export a 512 px WebP alongside
+  its cover and set the song’s print field. A separate label takes priority.
   In the room, click the record or the red switch to play, drag the stylus
   to seek, and pick a track on the motel stationery. The brass key plays
   SHE DID THE REST. Each track occupies a band on one pressing. The arm lifts,

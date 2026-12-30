@@ -19,6 +19,7 @@ type Song = {
   tagline: string
   cover: string
   label?: string
+  print?: string
   alt: string
   audio: string
   chapters: { at: number; name: string; visual?: 'film' | PrintKind }[]
@@ -491,7 +492,7 @@ export default function Player({ album, initialTrack, initialRoom = false }: {
                 progress: () => (audio.current?.currentTime ?? 0) / duration, seek: ratio => seek(duration * ratio) }}
               inCut={!!inCut} half={!!half} pause={stop}>
               <RecordStage id="record" className={'record' + (inCut ? ' in-cut' : '') + (half ? ' half' : '')}>
-                <Vinyl turning={advancing} still={still} cover={song.label ?? song.cover} />
+                <Vinyl turning={advancing} still={still} cover={song.label ?? song.print ?? song.cover} />
                 <div className="sleeve">
                   <img alt={album.alt} width={1280} height={1280} src={album.cover} fetchPriority="high" />
                   {inCut && cue?.visual && cue.visual !== 'film' && (
@@ -530,7 +531,7 @@ export default function Player({ album, initialTrack, initialRoom = false }: {
                 </li>
               ))}
             </ol>
-            <audio key={song.slug} id="master" ref={audio} src={song.audio} preload="metadata"
+            <audio key={song.slug} id="master" ref={audio} src={song.audio} preload={wantsRoom && !started ? 'none' : 'metadata'}
               onPlay={() => { setPlaying(true); setBuffering(true); setStarted(true) }}
               onPlaying={() => { setBuffering(false); setCuing(false) }}
               onWaiting={() => setBuffering(true)}
@@ -541,7 +542,7 @@ export default function Player({ album, initialTrack, initialRoom = false }: {
               onError={() => { pending.current = null; setCuing(false); setError(true); setPlaying(false) }} />
             <div className="player" id="deck">
               {room && <button className="room-track" onClick={() => setPanel(panel==='tracks'?null:'tracks')} aria-label="Show tracks">
-                <img src={song.cover} alt="" width={58} height={58} />
+                <img src={song.print ?? song.cover} alt="" width={58} height={58} />
                 <span><strong>{song.title}</strong><small>{album.title}</small></span>
               </button>}
               <div className="transport">
@@ -593,7 +594,7 @@ export default function Player({ album, initialTrack, initialRoom = false }: {
             <span>{clock(duration)}</span>
           </div>
           <a href="#listen" className="mini-return" aria-label={'Back to player for ' + song.title}>
-            <img src={song.cover} alt="" width={42} height={42} />
+            <img src={song.print ?? song.cover} alt="" width={42} height={42} />
             <span><strong>{song.title}</strong>Player ↑</span>
           </a>
         </div>

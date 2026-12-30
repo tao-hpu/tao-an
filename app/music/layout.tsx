@@ -25,13 +25,14 @@ const checkIn = `
   sign.setAttribute('data-waiting', '')
   const cancel = () => {
     if (sign.hasAttribute('data-waiting')) {
-      sign.removeAttribute('data-waiting')
       sign.setAttribute('data-expired', '')
+      sign.dispatchEvent(new Event('roomabort'))
+      sign.removeAttribute('data-waiting')
     }
     desktop.removeEventListener('change', cancel)
   }
   desktop.addEventListener('change', cancel, { once: true })
-  setTimeout(cancel, 12000)
+  setTimeout(cancel, 25000)
 })()`
 
 export default function MusicLayout({ children }: { children: React.ReactNode }) {
@@ -45,7 +46,9 @@ export default function MusicLayout({ children }: { children: React.ReactNode })
           <path d="M28 64h56v4H28z" />
         </svg>
         <span>Motel 419</span>
-        <small>Checking in</small>
+        <div className="checkin-status"><small>Checking in</small><output aria-live="off">0%</output></div>
+        <div role="progressbar" aria-label="Loading Motel 419" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0} />
+        <a href="/music/perfectly-innocent">Open album instead</a>
       </div>
       <script dangerouslySetInnerHTML={{ __html: checkIn }} />
       {children}

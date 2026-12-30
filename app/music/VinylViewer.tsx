@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { Album } from './Player'
-import { revealRoom } from './arrival'
+import { startArrival } from './arrival'
 import type { mount, Playback } from './vinylScene'
 import type { RoomActions } from './listeningRoom'
 
@@ -29,11 +29,11 @@ export default function VinylViewer({ album, index, turning, still, inCut, half,
     controls.current = actions
     if (room && (still || !turning)) scene.current?.update(state.current)
   }, [actions, still, room, turning])
-  useEffect(() => { onReady(ready) }, [ready, onReady])
   useEffect(() => {
     if (turning) setOpen(true)
   }, [index, turning])
-  useEffect(() => {
+  // Commit the room mode before ResizeObserver allocates a full-screen album buffer.
+  useLayoutEffect(() => {
     state.current = { index, turning, still, inCut, half, open, room, cameraMode }
     scene.current?.update(state.current)
   }, [index, turning, still, inCut, half, open, room, cameraMode])
@@ -41,31 +41,54 @@ export default function VinylViewer({ album, index, turning, still, inCut, half,
   useEffect(() => {
     const surface = canvas.current!
     let disposed = false
+    const sign = document.getElementById('room-arrival')
+    const sources = [album.cover, ...album.tracks.map(song => song.label ?? song.print ?? song.cover)]
+    const arrival = startArrival(sources.length)
     function fallback() {
-      scene.current?.destroy()
+      if (disposed) return
+      disposed = true
+      const view = scene.current
       scene.current = null
       setReady(false)
-      revealRoom()
+      onReady(false)
+      arrival.close()
+      view?.destroy()
     }
     async function start() {
-      if (!window.WebGL2RenderingContext || !surface.getContext('webgl2', { alpha: true, antialias: true })) return fallback()
+      if (sign?.hasAttribute('data-expired') || !window.WebGL2RenderingContext ||
+          !surface.getContext('webgl2', { alpha: true, antialias: true })) return fallback()
+      arrival.step('Loading player')
+      let engine = false
+      let decoded = 0
+      const progress = () => {
+        if (!disposed) arrival.step(!engine ? 'Loading 3D' : decoded < sources.length ? 'Loading artwork' : 'Preparing vinyl')
+      }
       const [module, images] = await Promise.all([
-        import('./vinylScene'),
-        Promise.all([album.cover, ...album.tracks.map(song => song.label ?? song.cover)].map(load)),
+        import('./vinylScene').then(module => { engine = true; progress(); return module }),
+        Promise.all(sources.map(async url => {
+          const image = await load(url)
+          decoded++
+          progress()
+          return image
+        })),
       ])
-      if (disposed || document.getElementById('room-arrival')?.hasAttribute('data-expired')) return
-      scene.current = module.mount(surface, album, images, state.current, controls)
+      if (disposed) return
+      scene.current = module.mount(surface, album, images, state.current, controls, arrival, fallback)
+      arrival.step('Building room')
       setReady(true)
+      onReady(true)
     }
+    sign?.addEventListener('roomabort', fallback)
     surface.addEventListener('webglcontextlost', fallback)
-    start().catch(() => { if (!disposed) fallback() })
+    start().catch(fallback)
     return () => {
       disposed = true
+      sign?.removeEventListener('roomabort', fallback)
       surface.removeEventListener('webglcontextlost', fallback)
       scene.current?.destroy()
       scene.current = null
     }
-  }, [album])
+  }, [album, onReady])
 
   return (
     <div className={'vinyl-viewer' + (ready ? ' modeled' : '')}>
