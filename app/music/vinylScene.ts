@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { revealRoom } from './arrival'
+import { hasRoomImage, type Arrival } from './arrival'
 import type { Album } from './Player'
 import { makeRecord } from './vinylModel'
 import { listeningRoom, type RoomActions } from './listeningRoom'
@@ -20,7 +20,15 @@ const smooth = (n: number) => n * n * (3 - 2 * n)
 const clamp = T.MathUtils.clamp
 
 // Loaded only for the player. The album shelf and non-WebGL fallback share the CSS sleeve.
-export function mount(canvas: HTMLCanvasElement, album: Album, images: HTMLImageElement[], initial: Playback, actions: { current:RoomActions }) {
+export function mount(
+  canvas: HTMLCanvasElement,
+  album: Album,
+  images: HTMLImageElement[],
+  initial: Playback,
+  actions: { current: RoomActions },
+  arrival: Arrival,
+  fallback: () => void,
+) {
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true })
   const record = makeRecord(album, images[0], images.slice(1))
   const { scene, rig, sleeve, vinyl, spot, shade, screen, dispose } = record
@@ -41,7 +49,10 @@ export function mount(canvas: HTMLCanvasElement, album: Album, images: HTMLImage
   let frame = 0, last = 0
   let visible = true
   let poolTimer = 0
-  let firstRoomFrame = true
+  let presented = false
+  let attempts = 0
+  let closing = 0
+  let frameDeadline = 0
   let drag: { id: number; x: number; y: number; yaw: number; pitch: number } | null = null
 
   function wake() {
@@ -50,14 +61,27 @@ export function mount(canvas: HTMLCanvasElement, album: Album, images: HTMLImage
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight
     if (!w || !h) return
-    renderer.setPixelRatio(input.room ? clamp(window.devicePixelRatio, 1, 1.6) : clamp(window.devicePixelRatio, 1.5, 2))
-    renderer.setSize(w, h, false)
+    const ratio = input.room ? clamp(window.devicePixelRatio, 1, 1.6) : clamp(window.devicePixelRatio, 1.5, 2)
+    // Assigning the same canvas dimensions also clears the drawing buffer.
+    if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio)
+    if (canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(h * ratio)) {
+      renderer.setSize(w, h, false)
+    }
     camera.aspect = w / h
     wake()
   }
 
   function render(now: number) {
     frame = 0
+    try {
+      draw(now)
+    } catch (error) {
+      console.warn('3D playback unavailable', error)
+      fallback()
+    }
+  }
+
+  function draw(now: number) {
     window.clearTimeout(poolTimer)
     const dt = last ? Math.min((now - last) / 1000, .08) : 1 / 60
     last = now
@@ -67,9 +91,20 @@ export function mount(canvas: HTMLCanvasElement, album: Album, images: HTMLImage
       if (room.render(input, dt)) wake()
       else if (!still) poolTimer = window.setTimeout(wake, 50)
       else last = 0
-      if (firstRoomFrame) {
-        firstRoomFrame = false
-        requestAnimationFrame(revealRoom)
+      if (!presented) {
+        // Give the first frame a chance to reach the compositor. Validate the
+        // next draw synchronously, before WebGL discards its back buffer.
+        attempts++
+        if (attempts > 1 && hasRoomImage(renderer.getContext())) {
+          presented = true
+          window.clearTimeout(frameDeadline)
+          arrival.step('Room ready')
+          closing = requestAnimationFrame(arrival.close)
+        } else if (attempts >= 4) {
+          fallback()
+        } else {
+          wake()
+        }
       }
       return
     }
@@ -214,8 +249,10 @@ export function mount(canvas: HTMLCanvasElement, album: Album, images: HTMLImage
   const captions = new MutationObserver(() => { if (input.inCut) wake() })
   captions.observe(root.querySelector('.vinyl-fallback')!, { childList: true, characterData: true, subtree: true })
   const size = new ResizeObserver(resize)
-  const visibility = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting
+  const visibility = new IntersectionObserver(entries => {
+    // The single canvas can go from hidden to full screen in one batch.
+    // The first entry can still be the hidden 0 × 0 layout.
+    visible = entries[entries.length - 1].isIntersecting
     if (visible) wake()
     else {
       cancelAnimationFrame(frame)
@@ -233,9 +270,22 @@ export function mount(canvas: HTMLCanvasElement, album: Album, images: HTMLImage
       input = next
       if (changeMode) {
         if (input.room) {
-          room ??= listeningRoom(renderer, album, record, actions, wake)
-          room.enter(input, spin)
+          try {
+            room ??= listeningRoom(renderer, album, record, actions, wake)
+            room.enter(input, spin)
+            if (!presented) {
+              arrival.step('Rendering room')
+              frameDeadline = window.setTimeout(() => {
+                if (!document.hidden) fallback()
+              }, 5000)
+            }
+          } catch (error) {
+            console.warn('Could not open Motel 419', error)
+            fallback()
+            return
+          }
         } else {
+          window.clearTimeout(frameDeadline)
           spin = room?.leave() ?? spin
           speed = input.turning && !input.still ? 1 : 0
           track = input.index
@@ -249,6 +299,8 @@ export function mount(canvas: HTMLCanvasElement, album: Album, images: HTMLImage
     },
     destroy() {
       visible = false
+      cancelAnimationFrame(closing)
+      window.clearTimeout(frameDeadline)
       window.clearTimeout(poolTimer)
       cancelAnimationFrame(frame)
       root.removeEventListener('lyricframe', wake)

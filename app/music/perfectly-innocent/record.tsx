@@ -16,7 +16,7 @@ export const album = {
     {
       slug: 'radio-edit', title: 'RADIO EDIT', length: 294,
       tagline: 'I said two words. The rest is on this record.',
-      cover: '/music-art/radio-edit.webp',
+      cover: '/music-art/radio-edit.webp', print: '/music-art/radio-edit-print.webp',
       alt: 'A red label embroidered with RADIO EDIT and TAO HAI on a white shirt cuff.',
       audio: '/music-art/preview.mp3', recording: radioEdit,
       chapters: [
@@ -35,7 +35,7 @@ export const album = {
     {
       slug: 'she-did-the-rest', title: 'SHE DID THE REST', length: 182.76,
       tagline: 'I asked for his number. She sent me 419.',
-      cover: '/music-art/she-did-the-rest.webp',
+      cover: '/music-art/she-did-the-rest.webp', print: '/music-art/she-did-the-rest-print.webp',
       alt: 'A brass key with a red TAO HAI tag for room 419 on rumpled white sheets.',
       audio: '/music-art/she-did-the-rest.mp3', recording: sheDidTheRest,
       chapters: [
@@ -74,7 +74,7 @@ export const album = {
     {
       slug: 'wheres-your-friend', title: 'WHERE’S YOUR FRIEND?', length: 240.68,
       tagline: 'Two words in, I’d already planned our summer.',
-      cover: '/music-art/wheres-your-friend.webp',
+      cover: '/music-art/wheres-your-friend.webp', print: '/music-art/wheres-your-friend-print.webp',
       alt: 'A red violin marked WHERE’S YOUR FRIEND? lies on a white towel by the pool.',
       audio: '/music-art/wheres-your-friend.mp3', recording: wheresYourFriend,
       chapters: [
@@ -93,7 +93,7 @@ export const album = {
     {
       slug: 'table-for-three', title: 'TABLE FOR THREE', length: 222.8,
       tagline: 'Two hands on the pitcher. Nobody pours.',
-      cover: '/music-art/table-for-three.webp',
+      cover: '/music-art/table-for-three.webp', print: '/music-art/table-for-three-print.webp',
       alt: 'Three glasses of water and a red napkin embroidered with TABLE FOR THREE on a poolside table.',
       audio: '/music-art/table-for-three.mp3', recording: tableForThree,
       chapters: [
@@ -112,7 +112,7 @@ export const album = {
     {
       slug: 'off-the-record', title: 'OFF THE RECORD', length: 117.2,
       tagline: 'Two looks could be an accident. The third one’s on me.',
-      cover: '/music-art/off-the-record.webp',
+      cover: '/music-art/off-the-record.webp', print: '/music-art/off-the-record-print.webp',
       alt: 'A red cowboy hat embroidered with OFF THE RECORD and TAO HAI on a white sun lounger beside an iced drink.',
       audio: '/music-art/off-the-record.mp3', recording: offTheRecord,
       chapters: [

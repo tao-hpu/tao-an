@@ -20,19 +20,49 @@
   pointer-events: auto;
 }
 html:has(#room-arrival[data-waiting]) { overflow: hidden; }
-#room-arrival[data-waiting] ~ :is(.catalog, .album-view) { visibility: hidden; }
+/* Render the canvas normally behind the opaque sign, including on the very first paint. */
+#room-arrival[data-waiting] ~ :is(.catalog, .album-view) { pointer-events: none; interactivity: inert; }
+#room-arrival[data-waiting] ~ .album-view #notes { display: none; }
 .tao-music #room-arrival svg { color: #ff925f; }
 .tao-music #room-arrival span {
   margin-block: 12px 22px;
   font: italic clamp(52px, 5.2vw, 84px)/1.1 Georgia, serif;
   letter-spacing: -.045em;
 }
-.tao-music #room-arrival small {
+.tao-music #room-arrival .checkin-status {
+  width: 236px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
   color: #bce0d9;
-  font: 600 12px/1.4 var(--mono);
-  letter-spacing: .22em;
+  font: 600 12px/1.5 var(--mono);
+  letter-spacing: .13em;
   text-transform: uppercase;
 }
+.tao-music #room-arrival small { font: inherit; }
+.tao-music #room-arrival output { color: #fff3d7; letter-spacing: .05em; }
+.tao-music #room-arrival [role="progressbar"] {
+  width: 236px;
+  height: 3px;
+  margin-top: 9px;
+  background: #326365;
+}
+.tao-music #room-arrival [role="progressbar"]::before {
+  content: "";
+  display: block;
+  height: 100%;
+  width: var(--progress, 0%);
+  background: #ff925f;
+}
+.tao-music #room-arrival a {
+  margin-top: 24px;
+  padding: 9px 14px;
+  font-size: 14px;
+  color: #d2e5dc;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.tao-music #room-arrival a:focus-visible { outline-color: #fff3d7; }
 @media (prefers-reduced-motion: no-preference) {
   #room-arrival[data-waiting] path:not(:first-child) {
     transform-origin: center;
