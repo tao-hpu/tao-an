@@ -827,6 +827,13 @@ html:has(.tao-music) { scroll-padding-top: 0; scroll-behavior: auto; background:
 .tao-music [hidden] {
   display: none!important;
 }
+/* Leave the transport within reach under the ten-song pressing. */
+@media(min-width:771px) {
+  .tao-music .album-view:not(.room-on) #listen { padding-top: clamp(28px, 4.3vh, 62px); }
+  .tao-music .album-view:not(.room-on) .tracklist { margin-block: clamp(16px, 2.4vh, 32px); }
+  .tao-music .album-view:not(.room-on) .track-title { font-size: clamp(16px, 1.48vw, 22px); }
+  .tao-music .track { padding-block: clamp(6px, 1vh, 13px); }
+}
 @media(max-width:1020px){
 .tao-music .wrap {
   width: 91%;

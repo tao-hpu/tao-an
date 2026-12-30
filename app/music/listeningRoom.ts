@@ -10,6 +10,7 @@ import { keepsakes } from './keepsakes'
 
 export type RoomActions = {
   progress: () => number
+  elapsed: () => number
   seek: (progress: number) => void
   toggle: () => void
   select: (index: number, position?: number) => void
@@ -38,7 +39,7 @@ export function listeningRoom(
   const deck = makeTH01(desk)
   const film = filmCamera()
   let filming = false
-  const camera = new T.PerspectiveCamera(23, 1, 0.1, 85)
+  const camera = new T.PerspectiveCamera(23, 1, 0.32, 85)
   const pointer = new T.Vector2()
   const ray = new T.Raycaster()
   const plane = new T.Plane(new T.Vector3(0, 0, 1), -0.458)
@@ -212,7 +213,7 @@ export function listeningRoom(
     record.vinyl.gloss.uniforms.spin.value = spin
     note.draw(index, hover, turning)
     if (!still) water.uniforms.phase.value += dt * 0.45
-    const animating = story.update(dt, still, water.uniforms.phase.value / 0.45)
+    const animating = story.update(dt, still, water.uniforms.phase.value / 0.45, index, actions.current.elapsed())
     const movie = input.cameraMode === 'cinematic' && !still
     if (exploring !== (input.cameraMode === 'explore') || filming !== movie) {
       release()
@@ -303,6 +304,7 @@ export function listeningRoom(
     if (!target && !exploring) return
     canvas.setPointerCapture(e.pointerId)
     pressed = { id: e.pointerId, target, x: e.clientX, y: e.clientY }
+    if (target === 'bell') story.pressBell()
     cueing = target === 'cue'
     if (cueing) {
       actions.current.lift()
@@ -337,7 +339,7 @@ export function listeningRoom(
               ? 'Drag the stylus to seek'
               : target === 'play'
                 ? 'Play / pause'
-                : (album.tracks[hover]?.title ?? '')
+                : ''
       if (canvas.title !== hint) canvas.title = hint
       return
     }
@@ -360,6 +362,7 @@ export function listeningRoom(
     release()
   }
   function release() {
+    story.releaseBell()
     story.hide()
     pressed = null
     dragged = null

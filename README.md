@@ -36,13 +36,21 @@ pnpm serve      # serve out/ locally
   SHE DID THE REST. Each track occupies a band on one pressing. The arm lifts,
   moves and lowers before the selected preview starts at its first sample.
   Drag the stylus across bands to cue a different track at a specific position.
-  The pool, floating ice and bubbles move at rest unless the listener prefers reduced motion.
+  Hover a row on the printed track list to see the full title and duration.
+  The pool, floating ice, bubbles, leaves and swim shorts move at rest
+  unless the listener prefers reduced motion. The stems pivot in the pot
+  and the swim shorts stay pinned at the rail. Keep the window end of
+  the rail clear of the leaves throughout their sway. The leaves cast
+  shadows but skip the desk's cached shadow map when shading the blades.
   Fixed frames both walls. The violin, bow and door hanger hang on the left.
   The navy swim shorts dry on the brass rail on the right. Use the 12-inch
   record as the scale reference for interior props, including the 59 cm
   violin and 74 cm bow. The cm helper in motelParts.ts converts to scene units.
   Explore keeps the camera between the side walls. The third cinematic shot
   cuts to the pool to show the one-storey courtyard from water level.
+  The windows open onto eight furnished rooms. The furniture shares a
+  static mesh with baked lamplight. One continuous roof covers the three
+  wings. The ridges beyond the roof share a single terrain mesh.
   Camera opens in Fixed. Choose Explore to drag to orbit, Shift-drag to pan
   and scroll to zoom. Fixed or Escape restores the original framing.
   Cinematic is opt-in. It cycles through six level shots, about 19 seconds
@@ -52,6 +60,13 @@ pnpm serve      # serve out/ locally
   with SHE DID THE REST. The swim shorts and floats play A LITTLE LOUDER.
   The violin plays WHERE’S YOUR FRIEND? and the napkin plays TABLE FOR THREE.
   The red cowboy hat above the swim shorts plays OFF THE RECORD.
+  Click the red glasses case for EXACTLY MY TYPE. At “Black frames,
+  pink pool” the lenses catch a glint and the pool lining turns pale
+  pink beneath the water. The room lighting stays the same.
+  Click the ice bucket for OUT BACK, the cassette player for SAVE ME
+  THIS DANCE or the desk bell for the title track. The bell compresses
+  on press, springs back on release and follows the eight hits leading
+  into “Nine songs.”
   The note under the napkin opens the same local keypad as the desk phone.
   Dial 419 and press # to play the whisper from the second preview.
   Try both sunglasses, the sunscreen cap and the reversible door sign.
@@ -63,9 +78,14 @@ pnpm serve      # serve out/ locally
   element, lyric cues and language selection as the album player.
   `/music/perfectly-innocent` opens the album player. Direct links to
   `/music/radio-edit`, `/music/she-did-the-rest`, `/music/a-little-louder`,
-  `/music/wheres-your-friend`, `/music/table-for-three` and
-  `/music/off-the-record` open the player with that track selected. Add `?view=th01` for the listening room on
-  desktop. Switching tracks updates the URL in place.
+  `/music/wheres-your-friend`, `/music/table-for-three`, `/music/off-the-record`,
+  `/music/exactly-my-type`, `/music/out-back`, `/music/save-me-this-dance` and
+  `/music/perfectly-innocent-song` open the player with that track selected.
+  Add `?view=th01` for the listening room on
+  desktop. Switching tracks updates the URL in place. Playback begins
+  on request and cycles through all previews in album order. The final
+  song leads back to RADIO EDIT. Pause stops the cycle. Both player
+  views share a single audio element across track changes.
   The shelf and player share TAO HAI’s QQ Music and Qishui Music profile
   links in `app/music/ArtistLinks.tsx`. Both open in a new tab.
   Album and track details live in `app/music/perfectly-innocent/record.tsx`.
@@ -84,6 +104,8 @@ pnpm serve      # serve out/ locally
   In TABLE FOR THREE, three glasses answer the chorus on a red napkin.
   In OFF THE RECORD the red hat tips at “Big talk, cowboy.” A third star
   lights up as he sings “Watch me make it three.”
+  The last four prints follow the two lenses of the sunglasses, the ice
+  machine countdown, the broken left speaker and the nine-song confession.
   Each print follows the track’s lyric timestamps. Pair new tracks with one
   short, song-specific visual and mark its chapter in the album record.
   Check the sleeve front and back, printed track list and stylus positions.
@@ -103,6 +125,13 @@ pnpm serve      # serve out/ locally
   OFF THE RECORD uses 00:11.60–01:41.60 of version M with short fades.
   Its 34 bilingual lines include 32 in the preview. The website uses
   the red cowboy hat artwork.
+  EXACTLY MY TYPE uses 00:09.79–01:39.79 of I (38 of 68 lines).
+  Its Mandarin lines have an English translation in the English column
+  and their original words in the Chinese column. The sleeve follows the
+  sung language. OUT BACK uses 00:10.01–01:40.01 of X (27 of 37 lines).
+  SAVE ME THIS DANCE uses 00:37.54–02:07.54 of K (21 of 49 lines).
+  PERFECTLY INNOCENT uses 01:32.86–03:02.86 of G (18 of 36 lines),
+  ending with the question that leads back to RADIO EDIT.
   The player and lyrics open in English. “Show Chinese” adds translations to
   the lyrics and both players without interrupting playback.
   In album mode, scroll past the deck during playback to see the mini player.
