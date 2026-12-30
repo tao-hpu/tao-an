@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { flushSync } from 'react-dom'
 import ArtistLinks from './ArtistLinks'
 import ArtistMark from './ArtistMark'
+import RecordStage from './RecordStage'
 
 type Line = { at: number; en: string; cn: string; newStanza?: boolean }
 type Song = {
@@ -372,13 +373,13 @@ export default function Player({ album, initialTrack }: { album: Album; initialT
             <p className="tagline">{album.tagline}</p>
           </div>
           <div className="artwork">
-            <figure id="record" className={'record' + (inCut ? ' in-cut' : '') + (half ? ' half' : '')}>
+            <RecordStage id="record" className={'record' + (inCut ? ' in-cut' : '') + (half ? ' half' : '')}>
               <Vinyl turning={advancing} still={still} cover={song.cover} />
               <div className="sleeve">
                 <img alt={album.alt} width={1280} height={1280} src={album.cover} fetchPriority="high" />
                 {radioEditVideo && <CutVideo time={cutTime} playing={advancing} still={still} text={current?.en ?? ''} offset={trackTime - (current?.at ?? trackTime)} />}
               </div>
-            </figure>
+            </RecordStage>
             <div className="caption" id="live-lyric">
               {current && (started || time > 0) ? <>
                 <p id="phrase">{current.en}</p>

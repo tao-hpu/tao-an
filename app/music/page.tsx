@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { SITE_URL } from '@/lib/site'
 import ArtistLinks from './ArtistLinks'
 import ArtistMark from './ArtistMark'
+import RecordStage from './RecordStage'
 import { album } from './perfectly-innocent/record'
 
 const albums = [album]
@@ -33,10 +34,12 @@ export default function MusicIndex() {
           {albums.map(record => (
             <li key={record.slug}>
               <a href={'/music/' + record.slug} className="album-link">
-                <div className="jacket">
+                <RecordStage className="jacket">
                   <div className="platter" aria-hidden="true" />
-                  <img src={record.cover} alt={record.alt} width={1280} height={1280} fetchPriority="high" />
-                </div>
+                  <div className="sleeve">
+                    <img src={record.cover} alt={record.alt} width={1280} height={1280} fetchPriority="high" />
+                  </div>
+                </RecordStage>
                 <div className="jacket-info">
                   <h2>{record.title}</h2>
                   <p className="tagline">{record.tagline}</p>

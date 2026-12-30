@@ -128,42 +128,74 @@ html:has(.tao-music) { scroll-padding-top: 0; scroll-behavior: auto; background:
   width: 100%;
   aspect-ratio: 1.8;
 }
+.tao-music .record-plane {
+  --tilt-x: 0;
+  --tilt-y: 0;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform .52s cubic-bezier(.2,.72,.25,1);
+}
 .tao-music .sleeve,
 .tao-music .platter {
   aspect-ratio: 1;
   position: absolute;
 }
 .tao-music .sleeve {
-  inset: 0 auto 0 0;
+  inset: 0 auto auto 0;
   width: 55.56%;
   container-type: inline-size;
   isolation: isolate;
   overflow: hidden;
-  box-shadow: 0 16px 26px -9px #35170d4d,0 2px 3px #35170d26;
-  transition: transform .7s cubic-bezier(.16,1,.3,1);
+  border-radius: 1px 1.5px 1.5px 1px;
+  background: #e3dfd8;
+  --edge: calc(var(--tilt-x) * -1.3px);
+  /* Card stock, the dark slot at the opening, and the back of the jacket. */
+  box-shadow:
+    .6px .9px #bfbab0, 1.3px 1.6px #746f67,
+    calc(2px + var(--edge) * .5) 2.4px #322d29,
+    calc(2.9px + var(--edge)) 3.3px #dedad1, calc(3.4px + var(--edge)) 4px #a7a194,
+    4px 6px 5px -2px #24190e52, 6px 14px 19px -7px #301b1236,
+    calc(8px + var(--edge) * 6) calc(26px + var(--tilt-y) * 8px) 37px -16px #301b1229;
+  transition: transform .72s cubic-bezier(.22,.9,.22,1), box-shadow .35s ease-out;
 }
 .tao-music .sleeve>img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.tao-music .sleeve::after, .tao-music .jacket::after {
+.tao-music .sleeve::before,
+.tao-music .sleeve::after {
   content: "";
   position: absolute;
   inset: 0;
-  box-shadow: inset 1px 1px 1px #ffffff5e, inset -2px 0 1px #0001;
-  background: linear-gradient(90deg, #0001, #fff2 .6%, transparent 1.2%, #00000009 2%, transparent 4%);
   pointer-events: none;
 }
+/* A satin reflection crosses the photograph, underneath the RADIO EDIT film. */
+.tao-music .sleeve::before {
+  inset: -48%;
+  background: linear-gradient(116deg, transparent 32%, #fff7e918 42%, #fffdf42e 46%, #fff9ee0c 50%, transparent 59%);
+  transform: translate(calc(-15% + var(--tilt-x) * 30%), calc(var(--tilt-y) * -13%));
+  transition: transform .55s ease-out;
+}
+.tao-music .sleeve::after {
+  box-shadow: inset 1px 1px 1px #fff9, inset -1px -1px 1px #33281e38;
+  background:
+    linear-gradient(90deg, #3d302631, #fffc 0.55%, #fff2 1%, #281e141e 1.65%, #fff5 1.95%, transparent 3%),
+    linear-gradient(270deg, #231d164d, #fff6 .48%, #16110c13 1%, transparent 3.8%);
+}
 .tao-music .platter {
+  --rim: 0 1px #121114, 0 2px #444347, 0 3px #0d0d0f;
   width: 54%;
   top: 1.4%;
   right: 0;
   border-radius: 50%;
   overflow: hidden;
-  box-shadow: 0 10px 16px -5px #24181447,0 1px 2px #1118;
-  background: #504f52;
-  transition: transform 550ms cubic-bezier(.16,.8,.24,1);
+  box-shadow: var(--rim), 2px 5px 4px #0c09082b, 4px 14px 21px -7px #21171555;
+  background: #111114;
+  translate: 0 0 -3px;
+  transition: transform .72s cubic-bezier(.21,.82,.22,1);
 }
 /* Center the pair with the same 13% reveal as the album shelf. */
 .tao-music .platter.tucked {
@@ -177,27 +209,50 @@ html:has(.tao-music) { scroll-padding-top: 0; scroll-behavior: auto; background:
   transform: translateX(-84%);
   transition: transform 355ms cubic-bezier(.52,0,.75,.95);
 }
-.tao-music .platter::before {
-  content: "";
-  position: absolute;
-  inset: 2%;
-  border: 1px solid #ededed33;
-  border-radius: 50%;
-  background: radial-gradient(closest-side,transparent 64%,#09090988 64.3%,transparent 65%,transparent 80%,#0808089c 80.4%,transparent 81%);
+/* The free edge lifts on the outward stroke. Spin belongs to the inner disc. */
+.tao-music .record .platter:not(.tucked,.swapping) {
+  animation: tao-draw var(--draw-time,.76s) cubic-bezier(.28,.04,.22,1);
 }
+@keyframes tao-draw {
+  36% {
+    translate: 0 -2.5% -2px;
+    rotate: y -2.6deg;
+    box-shadow: var(--rim), 3px 9px 8px #0c09081c, 7px 25px 27px -8px #2117154a;
+  }
+}
+.tao-music .platter::before,
 .tao-music .platter::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  /* The light stays in place. Its transparent bands reveal the rotating surface. */
+  pointer-events: none;
+}
+.tao-music .platter::before {
   background:
-    repeating-radial-gradient(circle closest-side,#08080844 0 1px,#ffffff12 1.4px,#15151544 2px,#01010144 3.2px),
-    conic-gradient(from 35deg,#000001e6,#00000399 26deg,transparent 42deg,#000000aa 54deg,
-      #000001ec 75deg,#000002b6 145deg,#0000095c 162deg,#000000c2 190deg,
-      #000000b2 218deg,#000001e6 285deg,#00000024 319deg,#000001e6);
-  mask-image: radial-gradient(closest-side,transparent 48%,black 49%);
-  box-shadow: inset 0 0 0 2px #181716,inset 0 0 0 3px #ffffff2b;
+    radial-gradient(circle closest-side, #16161a 49%, #050506 49.6%, transparent 50%, transparent 62%, #050507 62.4% 63%, #ffffff2b 63.2%, transparent 63.7% 78%, #070709 78.3% 79%, #ffffff30 79.35%, transparent 79.7% 95%, #0a090c 95.6% 97%, #ffffff3d 97.3%, #16171a 98%),
+    repeating-radial-gradient(circle closest-side, #0a0a0d 0, #262629 1.2px, #0c0c0f 2.2px, #151518 2.7px, #0a0a0d 3.4px);
+  box-shadow: inset 0 1px 1px #fff7, inset 0 -2px 2px #000;
+}
+/* These narrow and broad reflections follow the viewing angle, never the spin. */
+.tao-music .platter::after {
+  background: repeating-conic-gradient(from 8deg,
+    transparent 0deg 24deg, #a8b5cf10 43deg, #dae4fa48 58deg, #fff6 65deg,
+    #e1e6f832 71deg, transparent 85deg 111deg, #ffe6d40d 134deg,
+    #ffe9d526 146deg, #fff3e90a 153deg, transparent 165deg 180deg);
+  mask-image: radial-gradient(circle closest-side, transparent 47%, #0006 50%, #000 94%, #0002 96%, transparent 99%);
+  transform: rotate(calc(var(--tilt-x) * 24deg + var(--tilt-y) * 14deg));
+  transition: transform .55s ease-out;
+}
+@media (any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .tao-music .record-plane:hover {
+    transform: perspective(890px) rotateX(calc(var(--tilt-y) * 5deg)) rotateY(calc(var(--tilt-x) * -5deg));
+  }
+  .tao-music .record-plane:hover,
+  .tao-music .record-plane:hover .sleeve::before,
+  .tao-music .record-plane:hover .platter::after {
+    transition-duration: .16s;
+  }
 }
 .tao-music .disc {
   position: absolute;
@@ -210,11 +265,11 @@ html:has(.tao-music) { scroll-padding-top: 0; scroll-behavior: auto; background:
 .tao-music .etching {
   width: 100%;
   height: 100%;
-  color: #ffffffbc;
-  stroke-width: 1.4;
+  color: #fff9;
+  stroke-width: 1.25;
 }
 .tao-music .etching text {
-  fill: #ece9e1;
+  fill: #cdcac3;
   font: 600 11.5px var(--mono);
   letter-spacing: .16em;
 }
@@ -225,7 +280,7 @@ html:has(.tao-music) { scroll-padding-top: 0; scroll-behavior: auto; background:
   overflow: hidden;
   background: #fff;
   border-radius: 50%;
-  box-shadow: 0 0 0 1px #080808,0 0 0 4px #1a1919,0 0 0 5px #ffffff20;
+  box-shadow: 0 0 0 1px #080808, 0 0 0 3px #252428, 0 0 0 4px #ffffff26;
 }
 .tao-music .label img {
   width: 100%;
@@ -248,8 +303,15 @@ html:has(.tao-music) { scroll-padding-top: 0; scroll-behavior: auto; background:
   width: 2.3%;
   height: 2.3%;
   border-radius: 50%;
-  background: #171515;
-  box-shadow: 0 0 0 1px #deddd9, inset 1px 1px 2px #000;
+  background: #101012;
+  box-shadow: inset 0 1px 2px #000, 0 1px 0 #fffd, 0 -1px 1px #0009;
+}
+.tao-music .spindle::after {
+  content: "";
+  position: absolute;
+  inset: -220%;
+  border-radius: 50%;
+  box-shadow: inset 0 1px 1px #0003, 0 1px 1px #fff6;
 }
 @keyframes tao-spin { to { transform: rotate(1turn) } }
 .tao-music .half .sleeve {
@@ -966,8 +1028,12 @@ body:has(nextjs-portal) .tao-music:has(#mini.visible) { padding-bottom: calc(124
 .tao-music .time { font-size: 11px; }
 }
 @media(prefers-reduced-motion:reduce){
+.tao-music .record { --draw-time: 0s; }
+.tao-music .record-plane,
+.tao-music .sleeve::before,
+.tao-music .platter::after,
 .tao-music .sleeve,
-.tao-music .platter,
+.tao-music .record-plane .platter,
 .tao-music .visual,
 .tao-music .play {
   transition: none;
@@ -1001,13 +1067,11 @@ body:has(nextjs-portal) .tao-music:has(#mini.visible) { padding-bottom: calc(124
   position: relative;
   width: 84%;
   margin-left: 2%;
-  isolation: isolate;
+  aspect-ratio: 1;
   transform: rotate(-3deg);
 }
-.tao-music .jacket img {
-  position: relative;
+.tao-music .jacket .sleeve {
   width: 100%;
-  box-shadow: 0 22px 32px -12px #35170d55,0 2px 3px #35170d2b;
 }
 .tao-music .jacket .platter {
   width: 97%;
