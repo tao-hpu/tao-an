@@ -39,6 +39,7 @@ const duration = 90
 const cutLength = 22.016
 const visualLength: Record<'film' | PrintKind, number> = {
   film: cutLength, tag: 14.29, dial: 17.32, strings: 16.04, napkin: 15.5, cowboy: 12.169,
+  shades: 15.38, ice: 15.8, tape: 16.05, bell: 12.43,
 }
 const sections = [
   { id: 'notes', label: 'Liner Notes' },

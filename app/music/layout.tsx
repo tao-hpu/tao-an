@@ -6,7 +6,7 @@ import { desktopRoom } from './arrival'
 export const metadata: Metadata = {
   title: { default: 'TAO HAI', template: '%s · TAO HAI' },
   authors: [{ name: 'TAO HAI' }],
-  keywords: ['TAO HAI', 'PERFECTLY INNOCENT', 'RADIO EDIT', 'SHE DID THE REST', 'A LITTLE LOUDER', 'WHERE’S YOUR FRIEND?', 'TABLE FOR THREE', 'OFF THE RECORD', 'electronic music'],
+  keywords: ['TAO HAI', 'PERFECTLY INNOCENT', 'RADIO EDIT', 'SHE DID THE REST', 'A LITTLE LOUDER', 'WHERE’S YOUR FRIEND?', 'TABLE FOR THREE', 'OFF THE RECORD', 'EXACTLY MY TYPE', 'OUT BACK', 'SAVE ME THIS DANCE', 'electronic music'],
   icons: { icon: '/music-art/thumb.webp' },
 }
 

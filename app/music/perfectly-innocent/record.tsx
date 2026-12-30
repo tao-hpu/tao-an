@@ -4,6 +4,10 @@ import aLittleLouder from '../a-little-louder/recording.json'
 import wheresYourFriend from '../wheres-your-friend/recording.json'
 import tableForThree from '../table-for-three/recording.json'
 import offTheRecord from '../off-the-record/recording.json'
+import exactlyMyType from '../exactly-my-type/recording.json'
+import outBack from '../out-back/recording.json'
+import saveMeThisDance from '../save-me-this-dance/recording.json'
+import perfectlyInnocent from '../perfectly-innocent-song/recording.json'
 import type { Album } from '../Player'
 
 export const album = {
@@ -126,6 +130,82 @@ export const album = {
         <p>I told her to keep it down. She told him I had a <em>little</em> thing for him.</p>
         <blockquote className="quote">“A little?”</blockquote>
         <p>A whistle cut across the motel pool. I handed her my drink.</p>
+      </>,
+    },
+    {
+      slug: 'exactly-my-type', title: 'EXACTLY MY TYPE', length: 185,
+      tagline: 'My eyes stayed put. The chair gave me away.',
+      cover: '/music-art/exactly-my-type.webp', print: '/music-art/exactly-my-type-print.webp',
+      alt: 'Red sunglasses on a matching case by the pool. A man in a white shirt is reflected in the lens.',
+      audio: '/music-art/exactly-my-type.mp3', recording: exactlyMyType,
+      chapters: [
+        { at: 0, name: 'My type' },
+        { at: 15.279 - exactlyMyType.previewStart, name: 'Pink pool' },
+        { at: 33.363 - exactlyMyType.previewStart, name: 'Left, right', visual: 'shades' },
+        { at: 71.65 - exactlyMyType.previewStart, name: 'Turn around' },
+      ],
+      notes: <>
+        <p>She lent me her shades so he wouldn’t catch me looking. They fit perfectly.</p>
+        <blockquote className="quote">I kept my eyes straight ahead.</blockquote>
+        <p>My whole chair turned to follow him.</p>
+        <p>He looked back. Out came my hometown accent. I tossed her my cup and went after him.</p>
+      </>,
+    },
+    {
+      slug: 'out-back', title: 'OUT BACK', length: 158.8,
+      tagline: 'Left eye, first try. The other drop got away.',
+      cover: '/music-art/out-back.webp', print: '/music-art/out-back-print.webp',
+      alt: 'Ice drops from the motel ice machine into a red OUT BACK bucket.',
+      audio: '/music-art/out-back.mp3', recording: outBack,
+      chapters: [
+        { at: 0, name: 'Out back' },
+        { at: 29.561 - outBack.previewStart, name: 'Count me down' },
+        { at: 73.534 - outBack.previewStart, name: 'Your orders', visual: 'ice' },
+        { at: 90.677 - outBack.previewStart, name: 'Thanks, man' },
+      ],
+      notes: <>
+        <p>He tipped his head back, the little blue cap between his teeth. I got the first drop right in his left eye.</p>
+        <p>The next one ran down his neck and disappeared inside my favorite shirt on him.</p>
+        <blockquote className="quote">“Close your eyes.”</blockquote>
+        <p>We both did. When I opened mine, she was holding both our drinks. I was still holding the door.</p>
+      </>,
+    },
+    {
+      slug: 'save-me-this-dance', title: 'SAVE ME THIS DANCE', length: 198.24,
+      tagline: 'He got ten seconds. She got the whole song.',
+      cover: '/music-art/save-me-this-dance.webp', print: '/music-art/save-me-this-dance-print.webp',
+      alt: 'A red cassette player and two iced drinks on the tailgate of a white pickup.',
+      audio: '/music-art/save-me-this-dance.mp3', recording: saveMeThisDance,
+      chapters: [
+        { at: 0, name: 'Other hand' },
+        { at: 47.785 - saveMeThisDance.previewStart, name: 'Quick, quick' },
+        { at: 97.181 - saveMeThisDance.previewStart, name: 'Left speaker', visual: 'tape' },
+        { at: 117.636 - saveMeThisDance.previewStart, name: 'The whole song' },
+      ],
+      notes: <>
+        <p>I held out my hand. She gave me back my drink.</p>
+        <blockquote className="quote">“Other hand, cowboy.”</blockquote>
+        <p>We set both glasses on the tailgate. Halfway through the song the left speaker blew, so she leaned in and sang the missing part into my left ear.</p>
+        <p>I left it broken.</p>
+      </>,
+    },
+    {
+      slug: 'perfectly-innocent-song', title: 'PERFECTLY INNOCENT', length: 201.44,
+      tagline: 'We only looked once. It lasted nine songs.',
+      cover: '/music-art/perfectly-innocent-song.webp', print: '/music-art/perfectly-innocent-song-print.webp',
+      alt: 'A red PERFECTLY INNOCENT service bell beside a brass room key at the motel desk.',
+      audio: '/music-art/perfectly-innocent-song.mp3', recording: perfectlyInnocent,
+      chapters: [
+        { at: 0, name: 'Keep the shades' },
+        { at: 97.154 - perfectlyInnocent.previewStart, name: 'Are we happy?' },
+        { at: 114.18 - perfectlyInnocent.previewStart, name: 'Nine songs', visual: 'bell' },
+        { at: 179.608 - perfectlyInnocent.previewStart, name: 'What did you say?' },
+      ],
+      notes: <>
+        <p>At 6:03 in the morning, I put the key on the counter. There in the lobby mirror was my twenty-year-old self.</p>
+        <blockquote className="quote">“Are we happy?”</blockquote>
+        <p>Yeah. I can’t wait to get home.</p>
+        <p>Then that white shirt went past the window. We both leaned left.</p>
       </>,
     },
   ],

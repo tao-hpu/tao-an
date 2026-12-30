@@ -24,6 +24,10 @@ const PAGES: { path: string; changeFrequency: 'weekly' | 'monthly'; priority: nu
   { path: '/music/wheres-your-friend', changeFrequency: 'monthly', priority: 0.5 },
   { path: '/music/table-for-three', changeFrequency: 'monthly', priority: 0.5 },
   { path: '/music/off-the-record', changeFrequency: 'monthly', priority: 0.5 },
+  { path: '/music/exactly-my-type', changeFrequency: 'monthly', priority: 0.5 },
+  { path: '/music/out-back', changeFrequency: 'monthly', priority: 0.5 },
+  { path: '/music/save-me-this-dance', changeFrequency: 'monthly', priority: 0.5 },
+  { path: '/music/perfectly-innocent-song', changeFrequency: 'monthly', priority: 0.5 },
 ]
 
 export default function sitemap(): MetadataRoute.Sitemap {

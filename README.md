@@ -63,8 +63,10 @@ pnpm serve      # serve out/ locally
   element, lyric cues and language selection as the album player.
   `/music/perfectly-innocent` opens the album player. Direct links to
   `/music/radio-edit`, `/music/she-did-the-rest`, `/music/a-little-louder`,
-  `/music/wheres-your-friend`, `/music/table-for-three` and
-  `/music/off-the-record` open the player with that track selected. Add `?view=th01` for the listening room on
+  `/music/wheres-your-friend`, `/music/table-for-three`, `/music/off-the-record`,
+  `/music/exactly-my-type`, `/music/out-back`, `/music/save-me-this-dance` and
+  `/music/perfectly-innocent-song` open the player with that track selected.
+  Add `?view=th01` for the listening room on
   desktop. Switching tracks updates the URL in place.
   The shelf and player share TAO HAI’s QQ Music and Qishui Music profile
   links in `app/music/ArtistLinks.tsx`. Both open in a new tab.
@@ -84,6 +86,8 @@ pnpm serve      # serve out/ locally
   In TABLE FOR THREE, three glasses answer the chorus on a red napkin.
   In OFF THE RECORD the red hat tips at “Big talk, cowboy.” A third star
   lights up as he sings “Watch me make it three.”
+  The last four prints follow the two lenses of the sunglasses, the ice
+  machine countdown, the broken left speaker and the nine-song confession.
   Each print follows the track’s lyric timestamps. Pair new tracks with one
   short, song-specific visual and mark its chapter in the album record.
   Check the sleeve front and back, printed track list and stylus positions.
@@ -103,6 +107,13 @@ pnpm serve      # serve out/ locally
   OFF THE RECORD uses 00:11.60–01:41.60 of version M with short fades.
   Its 34 bilingual lines include 32 in the preview. The website uses
   the red cowboy hat artwork.
+  EXACTLY MY TYPE uses 00:09.79–01:39.79 of I (38 of 68 lines).
+  Its Mandarin lines have an English translation in the English column
+  and their original words in the Chinese column. The sleeve follows the
+  sung language. OUT BACK uses 00:10.01–01:40.01 of X (27 of 37 lines).
+  SAVE ME THIS DANCE uses 00:37.54–02:07.54 of K (21 of 49 lines).
+  PERFECTLY INNOCENT uses 01:32.86–03:02.86 of G (18 of 36 lines),
+  ending with the question that leads back to RADIO EDIT.
   The player and lyrics open in English. “Show Chinese” adds translations to
   the lyrics and both players without interrupting playback.
   In album mode, scroll past the deck during playback to see the mini player.

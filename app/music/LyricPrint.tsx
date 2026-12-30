@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react'
 
 type Context = CanvasRenderingContext2D
-type Line = { at: number; en: string }
+type Line = { at: number; en: string; cn: string; sung?: string }
 const paper = '#fff1cc'
 const red = '#c91912'
 const deep = '#093e45'
@@ -303,7 +303,164 @@ function cowboy(ctx: Context, words: string, seconds: number, age: number, line:
   }
 }
 
-const prints = { tag, dial, strings, napkin, cowboy }
+// The sun slips across two lenses as he checks one side, then the other.
+function shades(ctx: Context, words: string, seconds: number, age: number, line: number) {
+  const sky = ctx.createLinearGradient(0, -384, 0, 384)
+  sky.addColorStop(0, '#9f324e')
+  sky.addColorStop(.43, '#ff9c89')
+  sky.addColorStop(.44, '#ec6178')
+  sky.addColorStop(1, '#601941')
+  ctx.fillStyle = sky
+  ctx.fillRect(-384, -384, 768, 768)
+  circle(ctx, 0, -202, 122, '#ffdc95')
+  ctx.fillStyle = '#ffcfa5'
+  for (let i = 0; i < 12; i++) {
+    const shift = Math.sin(i * 5 + seconds * 2) * 48
+    ctx.fillRect(shift - 130, -68 + i * 11, 260, 3)
+  }
+  ctx.save()
+  const side = line === 0 ? -1 : line === 1 ? 1 : 0
+  ctx.translate(side * 20, -134)
+  ctx.rotate(side * .094 + Math.sin(seconds * 1.8) * .04)
+  ctx.fillStyle = '#23132c'
+  ctx.fillRect(-48, -62, 96, 31)
+  for (const sign of [-1, 1]) {
+    ctx.save()
+    ctx.scale(sign, 1)
+    const lens = new Path2D('M24 -59 Q26 -97 162 -94 L300 -79 Q319 -73 304 -3 C284 153 55 126 24 -59Z')
+    ctx.fillStyle = '#241934'
+    ctx.fill(lens)
+    ctx.strokeStyle = '#351227'
+    ctx.lineWidth = 32
+    ctx.stroke(lens)
+    ctx.strokeStyle = '#ef3132'
+    ctx.lineWidth = 12
+    ctx.stroke(lens)
+    ctx.clip(lens)
+    circle(ctx, 84 + sign * 44 * Math.sin(seconds * .9), -34, 47, side === sign ? paper : '#ff8b70')
+    ctx.fillStyle = '#9c315c'
+    for (let i = 0; i < 7; i++) ctx.fillRect(0, -5 + i * 14, 310, 6)
+    ctx.fillStyle = '#fff6e456'
+    ctx.transform(1, 0, -.36, 1, 0, 0)
+    const x = 125 + Math.min(age, .66) * 192
+    ctx.fillRect(x, -128, 34, 260)
+    ctx.fillRect(x + 46, -128, 9, 260)
+    ctx.restore()
+  }
+  ctx.restore()
+  const [lead, reply] = words.split(' (')
+  type(ctx, lead, reply ? 155 : 210, 104, paper)
+  if (reply) type(ctx, '(' + reply, 274, 88, '#ffbc92')
+}
+
+function ice(ctx: Context, words: string, seconds: number, age: number, line: number) {
+  ctx.fillStyle = deep
+  ctx.fillRect(-384, -384, 768, 768)
+  ctx.fillStyle = '#042833'
+  ctx.fillRect(-303, -384, 606, 478)
+  ctx.fillStyle = '#f2c886'
+  ctx.fillRect(-218, -355, 436, 11)
+  ctx.fillStyle = '#790f19'
+  ctx.beginPath()
+  ctx.ellipse(0, 43, 281, 79, 0, 0, tau)
+  ctx.fill()
+  const drop = Math.min(1, age / .48)
+  ctx.save()
+  const counting = line >= 2
+  ctx.translate(counting ? (line % 2 ? -1 : 1) * 215 : 0, -201 + drop * drop * 229)
+  if (counting) ctx.scale(.57, .57)
+  ctx.rotate(.25 + drop * .58 + line * 1.4)
+  ctx.fillStyle = '#64ccdb'
+  ctx.fillRect(-64, -64, 128, 128)
+  ctx.strokeStyle = '#c3ffff'
+  ctx.lineWidth = 9
+  ctx.strokeRect(-64, -64, 128, 128)
+  ctx.fillStyle = '#c3ffff'
+  ctx.fillRect(-46, -47, 58, 11)
+  ctx.restore()
+  ctx.fillStyle = red
+  ctx.fill(new Path2D('M-281 43 Q0 181 281 43 L232 320 Q0 380 -232 320Z'))
+  ctx.strokeStyle = '#fe947c'
+  ctx.lineWidth = 13
+  ctx.stroke(new Path2D('M-281 42 Q0 184 281 42'))
+  if (line < 2) {
+    type(ctx, words, 225, 70, paper, 456)
+  } else {
+    const count = [10, 10, 10, 10, 8, 6, 4, 2, 1][line] ?? 1
+    const digit = count > 2 && age > .39 ? count - 1 : count
+    type(ctx, String(digit).padStart(2, '0'), -72, 204, paper, 265, 'Menlo, monospace')
+    type(ctx, words, 231, 77, paper, 446)
+  }
+}
+
+function tape(ctx: Context, words: string, seconds: number, age: number, line: number) {
+  ctx.fillStyle = '#f1b95c'
+  ctx.fillRect(-384, -384, 768, 768)
+  ctx.fillStyle = deep
+  ctx.fillRect(-280, -328, 560, 158)
+  ctx.fillStyle = '#f1b95c'
+  ctx.fillRect(-248, -297, 496, 99)
+  ctx.fillStyle = red
+  ctx.fillRect(-365, -233, 730, 482)
+  ctx.fillStyle = paper
+  ctx.fillRect(-340, -203, 680, 180)
+  const parts = words.split(' ')
+  const last = parts.pop()!
+  type(ctx, parts.join(' '), -132, 64, deep, 623)
+  type(ctx, last, parts.length ? -48 : -77, 91, deep, 628)
+  for (const side of [-1, 1]) {
+    const x = side * 218
+    const live = side === 1 || line >= 2
+    circle(ctx, x, 113, 115, '#841316')
+    circle(ctx, x, 113, 103, deep)
+    for (let j = 1; j <= 6; j++) {
+      ctx.strokeStyle = live ? '#659896' : '#24494c'
+      ctx.lineWidth = 3
+      ctx.beginPath()
+      ctx.arc(x, 113, j * 15 + (live ? Math.sin(seconds * 12 - j) * 3 : 0), 0, tau)
+      ctx.stroke()
+    }
+    circle(ctx, x, 113, 39 + (live ? 9 * Math.exp(-age * 6) : 0), live ? paper : '#002832')
+    circle(ctx, x, 295, 10, live ? red : deep)
+  }
+  ctx.fillStyle = deep
+  ctx.fillRect(-89, 49, 178, 114)
+  for (const s of [-1, 1]) {
+    ctx.save()
+    ctx.translate(s * 43, 106)
+    ctx.rotate(-seconds * 2)
+    circle(ctx, 0, 0, 26, paper)
+    for (let k = 0; k < 3; k++) {
+      ctx.rotate(tau / 3)
+      circle(ctx, 0, 13, 5, deep)
+    }
+    ctx.restore()
+  }
+}
+
+function bell(ctx: Context, words: string, seconds: number, age: number, line: number) {
+  ctx.fillStyle = paper
+  ctx.fillRect(-384, -384, 768, 768)
+  type(ctx, 'MOTEL 419', -285, 65, deep, 531, 'Georgia, serif')
+  ctx.save()
+  ctx.translate(0, -58)
+  ctx.fillStyle = deep
+  ctx.fillRect(-10, -118, 20, 65)
+  ctx.fillRect(-55, -131 + 24 * Math.exp(-age * 8), 110, 24)
+  ctx.fillStyle = red
+  ctx.fill(new Path2D('M-204 85 A204 178 0 0 1 204 85 Z'))
+  ctx.fillStyle = deep
+  ctx.fillRect(-232, 84, 464, 25)
+  ctx.restore()
+  type(ctx, '6:03', -17, 84, paper, 272, 'Georgia, serif')
+  type(ctx, words, 191, 92, deep)
+  // Eight hits starting at 119.16. The voice takes the ninth at 122.316.
+  const hits = Math.max(0, Math.min(8, 1 + Math.floor((age - .868) / .4)))
+  const beats = line === 0 ? 0 : line === 1 ? hits : 9
+  for (let i = 0; i < 9; i++) circle(ctx, (i - 4) * 74, 295, i === 8 ? 23 : 16, i < beats ? red : '#d7bf98')
+}
+
+const prints = { tag, dial, strings, napkin, cowboy, shades, ice, tape, bell }
 export type PrintKind = keyof typeof prints
 
 export default function LyricPrint({
@@ -347,7 +504,7 @@ export default function LyricPrint({
       ctx.translate(384, 384)
       const render = prints[kind]
       const phase = kind === 'tag' ? edge : age
-      render(ctx, line.en, still ? 0 : t - from, still ? 1 : phase, n)
+      render(ctx, line.sung === 'zh' ? line.cn : line.en, still ? 0 : t - from, still ? 1 : phase, n)
       ctx.restore()
       if (moving) frame = requestAnimationFrame(draw)
     }
