@@ -1,0 +1,279 @@
+/* The sunset from the room stationery stays up through the first rendered frame. */
+.tao-music #room-arrival {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background: #103e40;
+  color: #fff3d7;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .48s ease-out, visibility 0s .48s;
+}
+.tao-music #room-arrival[data-waiting] {
+  transition: none;
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+html:has(#room-arrival[data-waiting]) { overflow: hidden; }
+#room-arrival[data-waiting] ~ :is(.catalog, .album-view) { visibility: hidden; }
+.tao-music #room-arrival svg { color: #ff925f; }
+.tao-music #room-arrival span {
+  margin-block: 12px 22px;
+  font: italic clamp(52px, 5.2vw, 84px)/1.1 Georgia, serif;
+  letter-spacing: -.045em;
+}
+.tao-music #room-arrival small {
+  color: #bce0d9;
+  font: 600 12px/1.4 var(--mono);
+  letter-spacing: .22em;
+  text-transform: uppercase;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #room-arrival[data-waiting] path:not(:first-child) {
+    transform-origin: center;
+    animation: motel-reflection 1.65s ease-in-out infinite alternate;
+  }
+  #room-arrival[data-waiting] path:nth-child(3) { animation-delay: -.55s; }
+  #room-arrival[data-waiting] path:nth-child(4) { animation-delay: -1.1s; }
+}
+@keyframes motel-reflection {
+  from { transform: scaleX(.72); }
+  to { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tao-music #room-arrival { transition: none; }
+}
+
+/* A single WebGL scene fills the viewport. Playback and reading stay in native HTML. */
+.tao-music .room-toggle { display: inline-flex; gap: 7px; align-items: center; color: var(--red); min-height: 40px; }
+.tao-music .room-toggle:hover { color: var(--ink); }
+html:has(.room-on) { overflow: hidden; }
+.tao-music .room-on {
+  --bar: clamp(84px,10vh,106px);
+  --edge: clamp(25px,3.4vw,80px);
+  --slip: clamp(380px,32vw,540px);
+  --panel-top: clamp(82px,11vh,115px);
+  --paper: #fffef5;
+  height: 100dvh;
+  isolation: isolate;
+  overflow: hidden;
+}
+.tao-music .room-on header {
+  position: absolute;
+  z-index: 3;
+  /* Keep the camera control inside the window, clear of the hat on the right wall. */
+  inset: 0 max(16vw, 50vw - 60vh) auto var(--edge);
+  border: 0;
+  width: auto;
+  height: var(--panel-top);
+  gap: 23px;
+  pointer-events: none;
+}
+.tao-music .room-on header :is(a,button) { pointer-events: auto; }
+.tao-music .room-on .brand { width: clamp(112px,10vw,168px); filter: drop-shadow(1px 2px 0 #fff7); position: relative; z-index: 1; }
+.tao-music .room-name {
+  color: #28201c;
+  margin-right: auto;
+  font: italic 21px/1.1 Georgia, serif;
+  line-height: 1.18;
+  padding: 0 10px;
+  margin-left: -15px;
+  position: relative;
+  isolation: isolate;
+}
+.tao-music .room-name::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -3px -4px -3px -12px;
+  background: var(--paper);
+  transform: rotate(-1.5deg);
+  box-shadow: 0 1px 3px #2713011c;
+}
+.tao-music .room-name span {
+  display: block;
+  font: 700 11px/1.38 var(--mono);
+  letter-spacing: .18em;
+}
+.tao-music .room-on nav {
+  background: var(--paper);
+  box-shadow: 0 2px 6px #20130e21;
+  padding: 2px 22px;
+  gap: clamp(16px,2vw,35px);
+  font-size: 15px;
+  border-radius: 3px;
+  pointer-events: auto;
+}
+.tao-music .room-on nav button { font-weight: 600; }
+.tao-music .room-camera { order: 2; position: relative; }
+.tao-music .room-on nav .camera-view {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  min-height: 40px;
+  padding-left: 17px;
+  border-left: 1px solid #27201a42;
+  white-space: nowrap;
+}
+.tao-music .room-on .camera-view :is(svg,span) { color: var(--red); }
+.tao-music .room-on .camera-view span { font-weight: 500; }
+.tao-music #camera-choices {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: -22px;
+  min-width: 213px;
+  padding: 6px 16px;
+  border-radius: 3px;
+  background: var(--paper);
+  box-shadow: 0 5px 19px #29190838;
+}
+.tao-music #camera-choices button {
+  position: relative;
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 0;
+}
+.tao-music #camera-choices button + button { border-top: 1px solid #2e201d29; }
+.tao-music #camera-choices button[aria-pressed=true]::after { content: "✓"; position: absolute; top: 12px; right: 3px; }
+.tao-music #camera-choices small { display: block; font-weight: 400; margin-top: 3px; color: #61544d; }
+.tao-music #camera-choices button:disabled { opacity: .58; cursor: default; }
+@media (max-width: 1110px) {
+  .tao-music .room-on nav { font-size: 14px; gap: 14px; padding-inline: 15px; }
+  .tao-music .room-on nav .camera-view { padding-left: 13px; }
+  .tao-music #camera-choices { right: -15px; }
+}
+.tao-music .room-phone {
+  position: fixed;
+  margin: auto;
+  background: var(--paper);
+  color: var(--ink);
+  border: 0;
+  border-radius: 5px;
+  box-shadow: 0 14px 40px #28140e66;
+  padding: 0;
+  text-align: center;
+}
+.tao-music .room-phone::backdrop { background: #23120e61; }
+.tao-music .room-phone > div { padding: 26px 35px 32px; }
+.tao-music .room-phone h2 { font: italic bold 29px Georgia,serif; color: var(--red); }
+.tao-music .room-phone .hang-up { position: absolute; right: 8px; top: 6px; line-height: 36px; width: 36px; font-size: 26px; }
+.tao-music .room-phone output { display: block; font: 700 35px/1.4 var(--mono); letter-spacing: .32em; text-indent: .32em; margin-top: 10px; }
+.tao-music .room-phone p { font-size: 14px; margin: 2px 0 19px; }
+.tao-music .phone-keys { display: grid; grid-template-columns: repeat(3, 72px); gap: 7px; }
+.tao-music .phone-keys button { border: 1px solid #b79573; box-shadow: 0 2px #b79573; background: #fff7df; border-radius: 4px; font: 700 21px/43px var(--mono); }
+.tao-music .phone-keys button:is(:hover,:focus-visible) { color: white; background: var(--red); }
+.tao-music .room-on .vinyl-canvas[data-shades="amber"] { filter: sepia(.27) contrast(1.03) saturate(1.16) brightness(.91); }
+.tao-music .room-on .vinyl-canvas[data-shades="smoke"] { filter: hue-rotate(-8deg) saturate(.79) contrast(1.12) brightness(.86); }
+.tao-music .vinyl-viewer .prop-label { position: absolute; z-index: 1; pointer-events: none; background: var(--paper); color: var(--ink); padding: 7px 12px; border-radius: 2px; box-shadow: 0 1px 5px #2e1f1126; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.tao-music .room-on #deck .transport { justify-content: center; }
+body:has(nextjs-portal) .tao-music .room-on #deck { padding-left: max(74px,var(--edge)); }
+.tao-music .room-on nav button:is(:hover,[aria-pressed=true]) { color: var(--red); }
+.tao-music .room-on .album-heading,
+.tao-music .room-on footer,
+.tao-music .room-on #mini,
+.tao-music .room-on:not([data-panel="notes"]) #notes,
+.tao-music .room-on:not([data-panel="lyrics"]) #lyrics,
+.tao-music .room-on:not([data-panel="tracks"]) .info > :not(#deck,#player-error) { display: none; }
+.tao-music .room-on #listen, .tao-music .room-on .artwork { display: contents; }
+.tao-music .room-on .vinyl-viewer { position: absolute; inset: 0; }
+.tao-music .room-on .vinyl-canvas { width: 100%; height: 100%; cursor: default; touch-action: pinch-zoom; }
+.tao-music .room-on .vinyl-canvas:focus-visible { outline-offset: -4px; }
+.tao-music .room-on #deck {
+  position: fixed;
+  z-index: 3;
+  inset: auto 0 0;
+  height: var(--bar);
+  padding-inline: max(var(--edge),56px) var(--edge);
+  background: var(--paper);
+  display: grid;
+  grid-template-columns: minmax(210px,23%) auto minmax(200px,1fr) 26%;
+  gap: clamp(12px,1.65vw,35px);
+  align-items: center;
+  box-shadow: 0 -4px 32px #2e100b1c;
+}
+.tao-music .room-on #deck .wave { height: clamp(26px,4vh,45px); }
+.tao-music .room-track { display: flex; align-items: center; text-align: left; gap: 14px; }
+.tao-music .room-track:hover { color: var(--red); }
+.tao-music .room-track img { width: clamp(43px,4vw,67px); }
+.tao-music .room-track strong { display:block; font: 900 clamp(17px,1.6vw,29px)/1.1 var(--display); }
+.tao-music .room-track small { display:block; font: 500 clamp(10px,.87vw,14px)/1.6 var(--mono); color: var(--grey); }
+.tao-music .room-on .artwork .caption {
+  position: fixed;
+  right: var(--edge);
+  bottom: 0;
+  top: auto;
+  display: grid;
+  align-content: center;
+  padding: 0;
+  height: var(--bar);
+  width: 24%;
+  z-index: 4;
+  text-align: left;
+  pointer-events: none;
+}
+.tao-music .room-on .caption :is(#phrase,.sleeve-line) { font-size: clamp(15px,1.32vw,22px); }
+.tao-music .room-on .caption #zh { font-size: 14px; margin-top: 2px; }
+.tao-music .room-on #player-error:not(:empty) { position: fixed; left: 5%; bottom: var(--bar); background: white; padding: 9px; }
+.tao-music .room-on .side, .tao-music .room-on[data-panel="tracks"] .info {
+  position: absolute;
+  z-index: 2;
+  top: var(--panel-top);
+  bottom: calc(var(--bar) + 22px);
+  right: var(--edge);
+  width: var(--slip);
+  background: var(--paper);
+  padding: 25px 28px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 10px 45px #2d1b1345,0 1px 4px #35140142;
+  display: block;
+  border: 0;
+}
+.tao-music .room-on .room-close {
+  position: absolute;
+  top: calc(var(--panel-top) + 18px);
+  right: calc(var(--edge) + 20px);
+  z-index: 3;
+  font: 30px/1 Arial,sans-serif;
+  width: 38px;
+  height: 38px;
+  background: var(--paper);
+}
+.tao-music .room-on .camera-hint {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(var(--bar) + 14px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 14px;
+  font-weight: 500;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 7px 16px;
+  box-shadow: 0 2px 4px #24140a25;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.tao-music .room-on .room-close:hover { color: var(--red); }
+.tao-music .room-on .read .rail { position: static; }
+.tao-music .room-on .read { display: flex; flex-direction: column; }
+.tao-music .room-on h2 { font-size: clamp(36px,3.5vw,52px); }
+.tao-music .room-on #lines { overflow-y: auto; padding: 6px; margin: 0 -6px; }
+.tao-music .room-on .options { margin: 10px 0; gap: 14px; }
+.tao-music .room-on .options button { font-size: 14px; }
+.tao-music .room-on .help { max-width: none; margin: 6px 0 13px; font-size: 13px; }
+.tao-music .room-on .line { grid-template-columns: 44px 1fr; font-size: 17px; }
+.tao-music .room-on .line .cn { grid-column: 2; font-size: 14px; }
+.tao-music .room-on .photo { margin: 22px 3px; width: min(43%,160px); }
+.tao-music .room-on .text .english p { font-size: 17px; }
+.tao-music .room-on .quote { font-size: 36px; }
+.tao-music .room-on .tracklist { margin: 22px 0; padding: 0; }
+.tao-music .room-on .track-title { font-size: 17px; }
+.tao-music .room-on .chapters { grid-template-columns: 1fr 1fr; }
+.tao-music .room-on .chapters button { font-size: 14px; }

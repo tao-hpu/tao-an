@@ -3,10 +3,14 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import ArtistLinks from './ArtistLinks'
+import { desktopRoom } from './arrival'
 import ArtistMark from './ArtistMark'
+import { Camera, Extension } from './RoomControls'
 import RecordStage from './RecordStage'
+import VinylViewer from './VinylViewer'
+import LyricPrint, { type PrintKind } from './LyricPrint'
 
-type Line = { at: number; en: string; cn: string; newStanza?: boolean }
+type Line = { at: number; until?: number; en: string; cn: string; newStanza?: boolean }
 type Song = {
   slug: string
   title: string
@@ -14,11 +18,11 @@ type Song = {
   notes: ReactNode
   tagline: string
   cover: string
+  label?: string
   alt: string
   audio: string
-  chapters: { at: number; name: string }[]
+  chapters: { at: number; name: string; visual?: 'film' | PrintKind }[]
   recording: { previewStart: number; lines: Line[]; wave: number[] }
-  radioEditVideo?: boolean
 }
 export type Album = {
   slug: string
@@ -30,9 +34,11 @@ export type Album = {
 }
 
 const duration = 90
-// Position of the RADIO EDIT video on the full track.
-const cutStart = 137.0065
+// Each sleeve insert starts on its marked chapter, in preview seconds.
 const cutLength = 22.016
+const visualLength: Record<'film' | PrintKind, number> = {
+  film: cutLength, tag: 14.29, dial: 17.32, strings: 16.04, napkin: 15.5, cowboy: 12.169,
+}
 const sections = [
   { id: 'notes', label: 'Liner Notes' },
   { id: 'lyrics', label: 'Lyrics' },
@@ -58,31 +64,19 @@ function useReducedMotion() {
 type Motion = { turning: boolean; still: boolean }
 
 function Vinyl({ turning, still, cover }: Motion & { cover: string }) {
-  // Until first playback the label can change while hidden in the sleeve.
-  const [shown, setShown] = useState<string | null>(null)
-  const tucked = shown === null && !turning
-  const label = shown ?? cover
-  const swapping = !still && label !== cover
+  const [shown, setShown] = useState(false)
   useEffect(() => {
-    if (tucked || shown === cover) return
-    if (shown === null || still) {
-      setShown(cover)
-      return
-    }
-    // Hide the outgoing label before switching records.
-    const timer = window.setTimeout(() => setShown(cover), 375)
-    return () => window.clearTimeout(timer)
-  }, [cover, shown, still, tucked])
-
+    if (turning) setShown(true)
+  }, [turning])
   return (
-    <div className={'platter' + (tucked ? ' tucked' : swapping ? ' swapping' : '')} aria-hidden="true">
-      <Disc key={label} cover={label} turning={turning && !swapping} still={still} swapping={swapping} />
+    <div className={'platter' + (shown || turning ? '' : ' tucked')} aria-hidden="true">
+      <Disc cover={cover} turning={turning} still={still} />
       <span className="spindle" />
     </div>
   )
 }
 
-function Disc({ turning, still, cover, swapping }: Motion & { cover: string; swapping: boolean }) {
+function Disc({ turning, still, cover }: Motion & { cover: string }) {
   const disc = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (still) return
@@ -96,7 +90,7 @@ function Disc({ turning, still, cover, swapping }: Motion & { cover: string; swa
       if (!turning) spin.pause()
       return
     }
-    const duration = (turning ? 520 : swapping ? 330 : 900) * Math.abs(to - from)
+    const duration = (turning ? 520 : 900) * Math.abs(to - from)
     const start = performance.now()
     if (turning) {
       spin.playbackRate = from
@@ -113,7 +107,7 @@ function Disc({ turning, still, cover, swapping }: Motion & { cover: string; swa
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [turning, still, swapping])
+  }, [turning, still])
 
   return (
     <div ref={disc} className={still ? 'disc' : 'disc spin'}>
@@ -255,16 +249,56 @@ function SkipIcon({ back = false }: { back?: boolean }) {
   )
 }
 
-export default function Player({ album, initialTrack }: { album: Album; initialTrack?: string }) {
+export default function Player({ album, initialTrack, initialRoom = false }: {
+  album: Album; initialTrack?: string; initialRoom?: boolean
+}) {
+  const [camera, setCamera] = useState<'fixed' | 'explore' | 'cinematic'>('fixed')
+  const explore = camera === 'explore'
+  const cinematic = camera === 'cinematic'
+  const [phone, setPhone] = useState(false)
+  const [wantsRoom, setWantsRoom] = useState(initialRoom)
+  const [desktop, setDesktop] = useState(false)
+  const [modeled, setModeled] = useState(false)
+  const [panel, setPanel] = useState<'notes' | 'lyrics' | 'tracks' | null>(null)
+  const canEnter = desktop && modeled
+  const room = canEnter && wantsRoom
+  useEffect(() => {
+    const media = matchMedia(desktopRoom)
+    const update = () => setDesktop(media.matches)
+    update()
+    if (new URLSearchParams(location.search).get('view') === 'th01') setWantsRoom(true)
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
+  useEffect(() => {
+    if (!room) return
+    function escape(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        if (panel) setPanel(null)
+        else setCamera('fixed')
+      }
+    }
+    document.addEventListener('keydown', escape)
+    return () => document.removeEventListener('keydown', escape)
+  }, [room, panel])
+
   const { tracks } = album
   const [index, setIndex] = useState(() => Math.max(0, tracks.findIndex(s => s.slug === initialTrack)))
   const song = tracks[index]
-  const { recording: { lines, wave, previewStart }, chapters, radioEditVideo } = song
+  const { recording: { lines, wave, previewStart }, chapters } = song
+  const cue = chapters.find(c => c.visual)
+  const radioEditVideo = cue?.visual === 'film'
   const preview = lines.filter(line => inPreview(line.at, previewStart))
   const bars = wave.map((height, i) => 'M' + (i * 4 + 1.5) + ' ' + (32 - height / 2) + 'v' + height).join('')
   const audio = useRef<HTMLAudioElement>(null)
   const still = useReducedMotion()
+  useEffect(() => {
+    if (!room) setPhone(false)
+    if (!room || (cinematic && (still || panel === 'notes' || panel === 'lyrics'))) setCamera('fixed')
+  }, [room, cinematic, panel, still])
   const [playing, setPlaying] = useState(false)
+  const [cuing, setCuing] = useState(false)
+  const pending = useRef<{ media: HTMLAudioElement; index: number } | null>(null)
   const [bilingual, setBilingual] = useState(false)
   const [buffering, setBuffering] = useState(false)
   const [time, setTime] = useState(0)
@@ -290,13 +324,43 @@ export default function Player({ album, initialTrack }: { album: Album; initialT
     }
   }, [])
 
-  function start() {
-    setError(false)
-    void audio.current!.play().catch(err => {
-      if (err.name !== 'AbortError') setError(true)
+  function playNow(media: HTMLAudioElement) {
+    pending.current = null
+    void media.play().catch(err => {
+      if (media !== audio.current || err.name === 'AbortError') return
+      setCuing(false)
+      setError(true)
     })
   }
+  function stop() {
+    pending.current = null
+    setCuing(false)
+    audio.current?.pause()
+  }
+  function start(target = index) {
+    const media = audio.current!
+    setError(false)
+    if (!room || still) {
+      playNow(media)
+      return
+    }
+    // A new request supersedes any previous move. Only a lowered stylus releases it.
+    if (media.ended) media.currentTime = 0
+    media.pause()
+    pending.current = { media, index: target }
+    setCuing(true)
+  }
+  function landed(target: number) {
+    const request = pending.current
+    if (request && request.index === target && request.media === audio.current) playNow(request.media)
+  }
+  useEffect(() => {
+    // Leaving the room mid-move must not strand a paused preview.
+    if ((!room || still) && pending.current?.media === audio.current && audio.current) playNow(audio.current)
+  }, [room, still])
+
   function seek(seconds: number) {
+    if (room && !still && !audio.current!.paused) start()
     audio.current!.currentTime = seconds
     setTime(seconds)
   }
@@ -318,16 +382,17 @@ export default function Player({ album, initialTrack }: { album: Album; initialT
     start()
   }
   function toggle() {
-    if (audio.current!.paused) start()
-    else audio.current!.pause()
+    if (pending.current || !audio.current!.paused) stop()
+    else start()
   }
-  function selectTrack(next: number) {
+  function selectTrack(next: number, position?: number, playFromCue = false) {
+    const resume = playFromCue || position === undefined || !!pending.current || !audio.current!.paused
     if (next === index) {
-      toggle()
+      if (position === undefined) toggle()
+      else seek(position * duration)
       return
     }
-    audio.current!.pause()
-    // Play the new element in the original tap, including on mobile Safari.
+    stop()
     flushSync(() => {
       setTime(0)
       setPlaying(false)
@@ -335,69 +400,130 @@ export default function Player({ album, initialTrack }: { album: Album; initialT
       setBuffering(false)
       setIndex(next)
     })
-    start()
+    if (position !== undefined) seek(position * duration)
+    if (resume) start(next)
     const nextSong = tracks[next]
-    window.history.replaceState(null, '', '/music/' + nextSong.slug + window.location.hash)
+    window.history.replaceState(null, '', '/music/' + nextSong.slug + (room ? '?view=th01' : window.location.hash))
     document.title = nextSong.title + ' · TAO HAI'
+  }
+  function callRoom() {
+    setPhone(false)
+    const number = tracks.findIndex(track => track.slug === 'she-did-the-rest')
+    if (number < 0) return
+    const { lines: lyrics, previewStart: offset } = tracks[number].recording
+    const whisper = lyrics.find(line => line.en === 'Room for three?')
+    const point = whisper ? Math.max(0, whisper.at - offset - .28) : 0
+    if (number === index) jump(point)
+    else selectTrack(number, point / duration, true)
   }
   const trackTime = time + previewStart
   // An excerpt can start with an instrumental lead-in before the first lyric.
-  const current = preview.reduce<Line | undefined>((last, row) => row.at <= trackTime + .025 ? row : last, undefined)
+  const lastLine = preview.reduce<Line | undefined>((last, row) => row.at <= trackTime + .025 ? row : last, undefined)
+  const interlude = lastLine?.until !== undefined && trackTime >= lastLine.until
+  const current = interlude ? undefined : lastLine
   const chapter = chapters.reduce((last, row) => row.at <= time ? row : last)
-  const cutTime = trackTime - cutStart
-  const inCut = radioEditVideo && cutTime >= 0 && cutTime < cutLength
+  const cutTime = time - (cue?.at ?? 0)
+  const inCut = cue?.visual && cutTime >= 0 && cutTime < visualLength[cue.visual]
   const half = radioEditVideo && time >= 78.1 && time < 83.1
   const advancing = playing && !buffering
-  const mini = below && started
+  const engaged = cuing || playing
+  const mini = below && started && !room
+  function switchRoom(next: boolean) {
+    setCamera('fixed')
+    setWantsRoom(next)
+    setPanel(null)
+    window.history.replaceState(null, '', '/music/' + song.slug + (next ? '?view=th01' : ''))
+    document.title = song.title + ' · TAO HAI'
+    window.scrollTo(0,0)
+  }
+  useEffect(() => {
+    if (!room || panel !== 'lyrics') return
+    const active = document.querySelector<HTMLElement>('#lines .line[aria-current]')
+    if (active && !active.closest('#lines')?.matches(':hover')) {
+      active.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' })
+    }
+  }, [current?.at, panel, room, still])
   const playButton = (
-    <button className="play" aria-label={playing ? 'Pause preview' : 'Play preview'} onClick={toggle}>
+    <button className="play" aria-label={engaged ? 'Pause preview' : 'Play preview'} onClick={toggle}>
       <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
-        <path d={playing ? 'M6 4h7v24H6zm13 0h7v24h-7z' : 'M7 4.9Q7 2 9.6 3.5l19 11q2.6 1.5 0 3l-19 11Q7 30 7 27Z'} />
+        <path d={engaged ? 'M6 4h7v24H6zm13 0h7v24h-7z' : 'M7 4.9Q7 2 9.6 3.5l19 11q2.6 1.5 0 3l-19 11Q7 30 7 27Z'} />
       </svg>
     </button>
   )
 
   return (
-    <div className="album-view" lang="en">
+    <div className={'album-view' + (room ? ' room-on' : '')} data-panel={room ? panel ?? 'none' : undefined} lang="en">
       <header className="flex wrap">
-        <a href="/music" aria-label="Back to TAO HAI music"><ArtistMark /></a>
+        <a href={room ? '/#after-hours' : '/music'} aria-label={room ? 'Back to Tao An' : 'Back to TAO HAI music'}><ArtistMark /></a>
+        {room && <div className="room-name">Motel 419 <span>TH-01</span></div>}
         <nav aria-label="Album">
-          <a className="album-back" href="/music"><span aria-hidden="true">← </span>Albums</a>
-          {sections.map(s => <a key={s.id} href={'#' + s.id} aria-current={s.id === section ? 'location' : undefined}>{s.label}</a>)}
+          {canEnter && <button className="room-toggle" onClick={() => switchRoom(!room)}
+            aria-label={room ? 'Album mode' : 'TH-01 turntable mode'}>
+            <svg width="22" height="20" viewBox="0 0 24 22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+              {room ? <path d="M2 3h15v16H2zM18 5a6 6 0 0 1 0 12m0-9a3 3 0 0 1 0 6" /> : <>
+                <rect x="1" y="3" width="22" height="16" rx="2" /><circle cx="9" cy="11" r="5.2"/><path d="M9 10v2m10-6v7l-3 3" />
+              </>}
+            </svg>{room ? 'Album' : 'TH-01'}
+          </button>}
+          {room ? <>
+            <Camera mode={camera} still={still} change={value => { setPanel(null); setCamera(value) }} />
+            <button aria-pressed={panel==='tracks'} onClick={() => setPanel(panel==='tracks'?null:'tracks')}>Tracks</button>
+            <button aria-pressed={panel==='notes'} onClick={() => setPanel(panel==='notes'?null:'notes')}>Liner Notes</button>
+            <button aria-pressed={panel==='lyrics'} onClick={() => setPanel(panel==='lyrics'?null:'lyrics')}>Lyrics</button>
+          </> : <>
+            <a className="album-back" href="/music?view=albums"><span aria-hidden="true">← </span>Albums</a>
+            {sections.map(s => <a key={s.id} href={'#' + s.id} aria-current={s.id === section ? 'location' : undefined}>{s.label}</a>)}
+          </>}
         </nav>
       </header>
+      {room && phone && <Extension close={() => setPhone(false)} connect={callRoom} />}
       <main className="wrap" id="main">
         <section id="listen" aria-label={album.title}>
+          {room && explore && !panel && <p className="camera-hint">Drag to orbit · Shift + drag to pan · Scroll to zoom</p>}
+          {room && panel && <button className="room-close" onClick={() => setPanel(null)} aria-label="Close panel">×</button>}
           <div className="album-heading">
             <h1>{album.title}</h1>
             <p className="tagline">{album.tagline}</p>
           </div>
           <div className="artwork">
-            <RecordStage id="record" className={'record' + (inCut ? ' in-cut' : '') + (half ? ' half' : '')}>
-              <Vinyl turning={advancing} still={still} cover={song.cover} />
-              <div className="sleeve">
-                <img alt={album.alt} width={1280} height={1280} src={album.cover} fetchPriority="high" />
-                {radioEditVideo && <CutVideo time={cutTime} playing={advancing} still={still} text={current?.en ?? ''} offset={trackTime - (current?.at ?? trackTime)} />}
-              </div>
-            </RecordStage>
+            <VinylViewer album={album} index={index} turning={advancing || cuing} still={still} room={room} cameraMode={room ? camera : 'fixed'} onReady={setModeled}
+              actions={{ toggle, dial: () => setPhone(true), stopFilm: () => setCamera('fixed'), select: selectTrack, landed, lift: () => { if (audio.current && !audio.current.paused) start() }, inspect: () => switchRoom(false),
+                progress: () => (audio.current?.currentTime ?? 0) / duration, seek: ratio => seek(duration * ratio) }}
+              inCut={!!inCut} half={!!half} pause={stop}>
+              <RecordStage id="record" className={'record' + (inCut ? ' in-cut' : '') + (half ? ' half' : '')}>
+                <Vinyl turning={advancing} still={still} cover={song.label ?? song.cover} />
+                <div className="sleeve">
+                  <img alt={album.alt} width={1280} height={1280} src={album.cover} fetchPriority="high" />
+                  {inCut && cue?.visual && cue.visual !== 'film' && (
+                    <LyricPrint kind={cue.visual} from={cue.at} length={visualLength[cue.visual]} lines={lines} start={previewStart}
+                      time={time} audio={audio} playing={advancing} still={still} />
+                  )}
+                  {radioEditVideo && <CutVideo time={cutTime} playing={advancing} still={still} text={current?.en ?? ''} offset={trackTime - (current?.at ?? trackTime)} />}
+                </div>
+              </RecordStage>
+            </VinylViewer>
             <div className="caption" id="live-lyric">
               {current && (started || time > 0) ? <>
                 <p id="phrase">{current.en}</p>
                 {bilingual && <p id="zh" lang="zh-CN">{current.cn}</p>}
+              </> : interlude ? <>
+                <p className="sleeve-line">Instrumental</p>
+                {bilingual && <p id="zh" lang="zh-CN">器乐间奏</p>}
               </> : <p className="sleeve-line">{song.tagline}</p>}
             </div>
           </div>
           <div className="info">
+            {room && <h2 className="tracks-heading">Tracks</h2>}
             <ol className="tracklist" aria-label="Tracks">
               {tracks.map((track, i) => (
                 <li key={track.slug}>
                   <button className="track" onClick={() => selectTrack(i)}
                     aria-current={i === index ? 'true' : undefined}
-                    aria-label={(i === index && playing ? 'Pause ' : 'Play ') + track.title}>
+                    aria-label={(i === index && engaged ? 'Pause ' : 'Play ') + track.title}>
                     <span className="mono">{String(i + 1).padStart(2, '0')}</span>
                     <span className="track-title">{track.title}</span>
                     {i === index && <svg width="19" height="19" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                      <path d={playing ? 'M4 3h4v14H4zm8 0h4v14h-4z' : 'M5 3v14l12-7Z'} />
+                      <path d={engaged ? 'M4 3h4v14H4zm8 0h4v14h-4z' : 'M5 3v14l12-7Z'} />
                     </svg>}
                     <time className="mono" dateTime={'PT' + track.length + 'S'}>{clock(Math.round(track.length))}</time>
                   </button>
@@ -406,14 +532,18 @@ export default function Player({ album, initialTrack }: { album: Album; initialT
             </ol>
             <audio key={song.slug} id="master" ref={audio} src={song.audio} preload="metadata"
               onPlay={() => { setPlaying(true); setBuffering(true); setStarted(true) }}
-              onPlaying={() => setBuffering(false)}
+              onPlaying={() => { setBuffering(false); setCuing(false) }}
               onWaiting={() => setBuffering(true)}
               onPause={() => setPlaying(false)}
               onEnded={() => setPlaying(false)}
               onTimeUpdate={event => setTime(Math.min(duration, event.currentTarget.currentTime))}
               onSeeked={event => setTime(Math.min(duration, event.currentTarget.currentTime))}
-              onError={() => { setError(true); setPlaying(false) }} />
+              onError={() => { pending.current = null; setCuing(false); setError(true); setPlaying(false) }} />
             <div className="player" id="deck">
+              {room && <button className="room-track" onClick={() => setPanel(panel==='tracks'?null:'tracks')} aria-label="Show tracks">
+                <img src={song.cover} alt="" width={58} height={58} />
+                <span><strong>{song.title}</strong><small>{album.title}</small></span>
+              </button>}
               <div className="transport">
                 <button className="skip" aria-label="Previous track" onClick={() => selectTrack((index + tracks.length - 1) % tracks.length)}><SkipIcon back /></button>
                 {playButton}
@@ -426,8 +556,16 @@ export default function Player({ album, initialTrack }: { album: Album; initialT
             </div>
             <div className="chapters" aria-label="Jump to a section" lang="en">
               {chapters.map(c => (
-                <button key={c.at} aria-current={chapter === c || undefined} onClick={() => jump(c.at)}>
-                  <span className="mono">{clock(Math.round(c.at))}</span>{c.name}
+                <button key={c.at} aria-current={chapter === c || undefined} onClick={() => {
+                  if (room && c.visual) {
+                    setPanel(null)
+                    if (explore) setCamera('fixed')
+                  } else if (c.visual) {
+                    document.querySelector('.vinyl-viewer')?.scrollIntoView({ block: 'nearest', behavior: still ? 'instant' : 'smooth' })
+                  }
+                  jump(c.at)
+                }}>
+                  <span className="mono">{clock(Math.round(c.at))}{c.visual && <span className="visual-mark"> · Visual</span>}</span>{c.name}
                 </button>
               ))}
             </div>
@@ -439,7 +577,7 @@ export default function Player({ album, initialTrack }: { album: Album; initialT
         <Notes song={song} />
         <Lyrics title={song.title} lines={lines} previewStart={previewStart} active={current?.at} jump={jump} bilingual={bilingual} toggleChinese={() => setBilingual(value => !value)} />
       </main>
-      <footer className="wrap flex"><a href="/music" className="mono" lang="en">← All albums</a><a href="#top">Back to top ↑</a></footer>
+      <footer className="wrap flex"><a href="/music?view=albums" className="mono" lang="en">← All albums</a><a href="#top">Back to top ↑</a></footer>
       <aside id="mini" aria-label="Preview controls" className={mini ? 'visible' : ''}>
         <div className="wrap">
           <div className="mini-playing">
