@@ -301,6 +301,7 @@ export default function Player({ album, initialTrack, initialRoom = false }: {
   const [playing, setPlaying] = useState(false)
   const [cuing, setCuing] = useState(false)
   const pending = useRef<{ media: HTMLAudioElement; index: number } | null>(null)
+  const continuous = useRef(false)
   const [bilingual, setBilingual] = useState(false)
   const [buffering, setBuffering] = useState(false)
   const [time, setTime] = useState(0)
@@ -335,6 +336,7 @@ export default function Player({ album, initialTrack, initialRoom = false }: {
     })
   }
   function stop() {
+    continuous.current = false
     pending.current = null
     setCuing(false)
     audio.current?.pause()
@@ -342,7 +344,7 @@ export default function Player({ album, initialTrack, initialRoom = false }: {
   function start(target = index) {
     const media = audio.current!
     setError(false)
-    if (!room || still) {
+    if (!room || still || document.hidden) {
       playNow(media)
       return
     }
@@ -357,8 +359,14 @@ export default function Player({ album, initialTrack, initialRoom = false }: {
     if (request && request.index === target && request.media === audio.current) playNow(request.media)
   }
   useEffect(() => {
-    // Leaving the room mid-move must not strand a paused preview.
-    if ((!room || still) && pending.current?.media === audio.current && audio.current) playNow(audio.current)
+    // Background tabs can suspend the animation before the stylus lands.
+    function releaseCue() {
+      const request = pending.current
+      if (request && request.media === audio.current && (!room || still || document.hidden)) playNow(request.media)
+    }
+    releaseCue()
+    document.addEventListener('visibilitychange', releaseCue)
+    return () => document.removeEventListener('visibilitychange', releaseCue)
   }, [room, still])
 
   function seek(seconds: number) {
@@ -398,7 +406,7 @@ export default function Player({ album, initialTrack, initialRoom = false }: {
     flushSync(() => {
       setTime(0)
       setPlaying(false)
-      setStarted(false)
+      if (!resume) setStarted(false)
       setBuffering(false)
       setIndex(next)
     })
@@ -407,6 +415,9 @@ export default function Player({ album, initialTrack, initialRoom = false }: {
     const nextSong = tracks[next]
     window.history.replaceState(null, '', '/music/' + nextSong.slug + (room ? '?view=th01' : window.location.hash))
     document.title = nextSong.title + ' · TAO HAI'
+  }
+  function advance() {
+    selectTrack((index + 1) % tracks.length)
   }
   function callRoom() {
     setPhone(false)
@@ -533,15 +544,22 @@ export default function Player({ album, initialTrack, initialRoom = false }: {
                 </li>
               ))}
             </ol>
-            <audio key={song.slug} id="master" ref={audio} src={song.audio} preload={wantsRoom && !started ? 'none' : 'metadata'}
+            {/* Keep one audio element so the listener's play gesture carries across the album. */}
+            <audio id="master" ref={audio} src={song.audio} preload={wantsRoom && !started ? 'none' : 'metadata'}
               onPlay={() => { setPlaying(true); setBuffering(true); setStarted(true) }}
-              onPlaying={() => { setBuffering(false); setCuing(false) }}
+              onPlaying={() => { continuous.current = true; setBuffering(false); setCuing(false) }}
               onWaiting={() => setBuffering(true)}
-              onPause={() => setPlaying(false)}
-              onEnded={() => setPlaying(false)}
+              onPause={({ currentTarget }) => {
+                // At a natural end the browser fires pause before ended.
+                if (!currentTarget.ended) continuous.current = false
+                setPlaying(false)
+              }}
+              onEnded={({ currentTarget }) => {
+                if (continuous.current && currentTarget.ended) advance()
+              }}
               onTimeUpdate={event => setTime(Math.min(duration, event.currentTarget.currentTime))}
               onSeeked={event => setTime(Math.min(duration, event.currentTarget.currentTime))}
-              onError={() => { pending.current = null; setCuing(false); setError(true); setPlaying(false) }} />
+              onError={() => { continuous.current = false; pending.current = null; setCuing(false); setError(true); setPlaying(false) }} />
             <div className="player" id="deck">
               {room && <button className="room-track" onClick={() => setPanel(panel==='tracks'?null:'tracks')} aria-label="Show tracks">
                 <img src={song.print ?? song.cover} alt="" width={58} height={58} />
@@ -550,7 +568,7 @@ export default function Player({ album, initialTrack, initialRoom = false }: {
               <div className="transport">
                 <button className="skip" aria-label="Previous track" onClick={() => selectTrack((index + tracks.length - 1) % tracks.length)}><SkipIcon back /></button>
                 {playButton}
-                <button className="skip" aria-label="Next track" onClick={() => selectTrack((index + 1) % tracks.length)}><SkipIcon /></button>
+                <button className="skip" aria-label="Next track" onClick={advance}><SkipIcon /></button>
               </div>
               <div>
                 {scrubber('seek')}

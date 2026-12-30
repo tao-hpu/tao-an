@@ -82,7 +82,10 @@ pnpm serve      # serve out/ locally
   `/music/exactly-my-type`, `/music/out-back`, `/music/save-me-this-dance` and
   `/music/perfectly-innocent-song` open the player with that track selected.
   Add `?view=th01` for the listening room on
-  desktop. Switching tracks updates the URL in place.
+  desktop. Switching tracks updates the URL in place. Playback begins
+  on request and cycles through all previews in album order. The final
+  song leads back to RADIO EDIT. Pause stops the cycle. Both player
+  views share a single audio element across track changes.
   The shelf and player share TAO HAI’s QQ Music and Qishui Music profile
   links in `app/music/ArtistLinks.tsx`. Both open in a new tab.
   Album and track details live in `app/music/perfectly-innocent/record.tsx`.
