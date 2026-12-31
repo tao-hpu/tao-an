@@ -208,7 +208,7 @@ export function getArticle(slug: string): Article {
 }
 
 export function articleUrl(a: Article): string {
-  return `https://tao-hpu.github.io/articles/${a.slug}`
+  return `https://tao.fim.ai/articles/${a.slug}`
 }
 
 export function doiUrl(doi: string): string {

@@ -1,5 +1,9 @@
 # tao-hpu.github.io（个人站）
 
+正式域名是 `https://tao.fim.ai`（2026-12-31 启用）。Porkbun 上 `tao` 是指向 `tao-hpu.github.io` 的
+CNAME，域名绑定在仓库 Settings → Pages 的 Custom domain。旧地址 `tao-hpu.github.io` 由 GitHub
+301 到新域名的同一路径。站内绝对链接一律写新域名。
+
 作者个人站。Next.js App Router，静态导出到 `out/`。内容直接写在页面组件里，没有单独的数据层：
 `app/research/page.tsx`（论文与学术服务）、`app/opensource/page.tsx`（开源项目）、
 `app/articles/page.tsx`、`app/building/page.tsx`。
@@ -73,7 +77,7 @@ Zenodo 铸的 DOI 是**论文**的身份，companion note 只是导读，两者�
 
 `app/opensource/page.tsx` 里 `id="upstream-contributions"` 列出 tao-hpu 在他人仓库里
 已经合并的 PR（不含 `tao-hpu/*` 与 `fim-ai/*`），每条链到具体 PR。锚点固定为
-`https://tao-hpu.github.io/opensource#upstream-contributions`（旧的 `#contributions`
+`https://tao.fim.ai/opensource#upstream-contributions`（旧的 `#contributions`
 仍指到同一节）。GitHub 首页的 `Selected contributions` 是其中较大修复的导读，
 不是同一份名单，没有自动同步。规则与那个仓库共享一份
 （两个仓库指向同一个文件，改一处两边生效）：

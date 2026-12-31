@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Building · Tao An',
     description: 'FIM products and selected production deployments.',
-    url: 'https://tao-hpu.github.io/building',
+    url: 'https://tao.fim.ai/building',
   },
 }
 
