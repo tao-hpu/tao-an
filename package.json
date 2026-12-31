@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/export-slash-pages.mjs",
     "serve": "npx serve out"
   },
   "dependencies": {
