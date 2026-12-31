@@ -1,6 +1,6 @@
 # Tao An's Space
 
-Personal site of [Tao An](https://tao-hpu.github.io): research, projects, open
+Personal site of [Tao An](https://tao.fim.ai): research, projects, open
 source, and web-native research notes with interactive figures.
 
 Built with Next.js (App Router, static export) and deployed to GitHub Pages via

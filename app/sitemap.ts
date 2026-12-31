@@ -6,7 +6,7 @@ import { articleUrl, articles } from './articles/registry'
 // replaced had already drifted from the registry.
 export const dynamic = 'force-static'
 
-const SITE = 'https://tao-hpu.github.io'
+const SITE = 'https://tao.fim.ai'
 
 // Paths are written without a trailing slash and without .html, matching
 // trailingSlash: false in next.config.mjs and the URLs already indexed.

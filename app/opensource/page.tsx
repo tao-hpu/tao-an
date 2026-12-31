@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     title: 'Open Source · Tao An',
     description: 'Open courses, research tools, AI-coding utilities, and upstream contributions.',
     type: 'website',
-    url: 'https://tao-hpu.github.io/opensource',
+    url: 'https://tao.fim.ai/opensource',
   },
   twitter: {
     card: 'summary_large_image',

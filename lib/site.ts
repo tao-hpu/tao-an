@@ -1,5 +1,5 @@
 /** Site-wide constants for metadata, sitemap, and structured data. */
-export const SITE_URL = 'https://tao-hpu.github.io'
+export const SITE_URL = 'https://tao.fim.ai'
 export const SITE_NAME = 'Tao An'
 export const SITE_EMAIL = 'tony@fim.ai'
 export const SITE_QUESTIONS = [

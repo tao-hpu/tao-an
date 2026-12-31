@@ -12,4 +12,4 @@ User-agent: PerplexityBot
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://tao-hpu.github.io/sitemap.xml
+Sitemap: https://tao.fim.ai/sitemap.xml
