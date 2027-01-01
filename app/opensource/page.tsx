@@ -8,9 +8,9 @@ export const metadata: Metadata = {
   title: 'Open Source',
   alternates: { canonical: '/opensource' },
   description:
-    'Courses and developer tools by Tao An: linear algebra to attention, a from-scratch LLM course, algorithm visualizations, an IELTS whitepaper, a Chinese-English grammar reader, Tuto for citation-integrity auditing, AI-coding utilities, TLS automation, and merged upstream fixes.',
+    'Courses and developer tools by Tao An: linear algebra to attention, a from-scratch LLM course, algorithm visualizations, whitepapers on IELTS, weight management and filmmaking, a Chinese-English grammar reader, Tuto for citation-integrity auditing, AI-coding utilities, TLS automation, and merged upstream fixes.',
   keywords:
-    'Tao An, open source, linalg-to-attention, llm-from-scratch, learn-llm, english-catalog, English grammar, ielts-whitepaper, IELTS, body-whitepaper, weight management, Tuto, citation integrity, citation auditing, research tools, nano-spec, Claude Code, AI coding tools, DevOps, ACME, SSL automation',
+    'Tao An, open source, linalg-to-attention, llm-from-scratch, learn-llm, english-catalog, English grammar, ielts-whitepaper, IELTS, body-whitepaper, weight management, film-whitepaper, film editing, cinematography, Tuto, citation integrity, citation auditing, research tools, nano-spec, Claude Code, AI coding tools, DevOps, ACME, SSL automation',
   openGraph: {
     title: 'Open Source · Tao An',
     description: 'Open courses, research tools, AI-coding utilities, and upstream contributions.',
@@ -108,6 +108,17 @@ const learningResources: Resource[] = [
     links: [
       { href: 'https://body.fim.ai', label: 'Read online' },
       { href: 'https://github.com/tao-hpu/body-whitepaper', label: 'GitHub' },
+    ],
+  },
+  {
+    title: 'Film Whitepaper',
+    zhTitle: '电影白皮书 · 从观众到导演',
+    detail: 'Interactive course · In Chinese · React / TypeScript',
+    description:
+      'Ten lessons on editing and cinematography using scenes from my music film MOTEL 419. Try a different cut, shorten a reaction by a few frames, or make the camera follow an actor’s movement.',
+    links: [
+      { href: 'https://film.fim.ai', label: 'Read online' },
+      { href: 'https://github.com/tao-hpu/film-whitepaper', label: 'GitHub' },
     ],
   },
 ]
