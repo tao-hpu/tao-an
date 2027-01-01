@@ -119,6 +119,10 @@ export const album = {
       cover: '/music-art/off-the-record.webp', print: '/music-art/off-the-record-print.webp',
       alt: 'A red cowboy hat embroidered with OFF THE RECORD and TAO HAI on a white sun lounger beside an iced drink.',
       audio: '/music-art/off-the-record.mp3', recording: offTheRecord,
+      film: {
+        poster: '/music-art/off-the-record-film.webp', duration: '03:42',
+        youtubeId: 'j2V56cX30ZE', bvid: 'BV1az2YzmEZr',
+      },
       chapters: [
         { at: 0, name: 'I counted twice' },
         { at: 13.02, name: 'On repeat' },

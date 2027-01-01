@@ -36,7 +36,9 @@ export function keepsakes(
       object.visible = false
       return
     }
-    const hint = track < 0 ? description : description + '  ·  ' + album.tracks[track].title
+    const song = album.tracks[track]
+    const action = name === 'hat' && song?.film ? 'Watch official MV' : description
+    const hint = song ? action + '  ·  ' + song.title : action
     items.set(name, { hint, track, act })
     object.traverse((obj) => {
       if (obj instanceof T.Mesh && !obj.userData.contactShadow) {
@@ -131,6 +133,7 @@ export function keepsakes(
     const item = items.get(name)
     if (!item) return
     item.act?.()
+    if (name === 'hat' && album.tracks[item.track]?.film) return api.current.watch(item.track)
     if (item.track >= 0) api.current.select(item.track)
   }
   function update(dt: number, still: boolean, time: number, index: number, elapsed: number) {

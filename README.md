@@ -59,7 +59,18 @@ pnpm serve      # serve out/ locally
   In Fixed or Explore, the drink and button play RADIO EDIT. The tag flips
   with SHE DID THE REST. The swim shorts and floats play A LITTLE LOUDER.
   The violin plays WHERE’S YOUR FRIEND? and the napkin plays TABLE FOR THREE.
-  The red cowboy hat above the swim shorts plays OFF THE RECORD.
+  The red cowboy hat above the swim shorts opens the official OFF THE RECORD
+  video (MOTEL 419, chapter 06). The track list still plays its 90-second preview.
+  Films opens the chapter list. The album shelf and the track page also offer
+  a direct play button. Opening a video pauses the needle and preserves the
+  preview position. Closing the dialog or returning to the list stops the video.
+  Add each published chapter's film data to the corresponding track in
+  `app/music/perfectly-innocent/record.tsx`. Use the horizontal poster, the
+  film runtime and the official video IDs. The player loads only on request.
+  YouTube is the default. The player remembers a switch to Bilibili
+  for the current tab session. Opening the external video pauses the modal.
+  YouTube keeps its position. Bilibili reloads with autoplay disabled at an
+  estimated position, which may differ after buffering, seeking or pausing.
   Click the red glasses case for EXACTLY MY TYPE. At “Black frames,
   pink pool” the lenses catch a glint and the pool lining turns pale
   pink beneath the water. The room lighting stays the same.
