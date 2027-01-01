@@ -1,14 +1,15 @@
 import type { Metadata } from 'next'
 import { SITE_URL } from '@/lib/site'
 import ArtistLinks from './ArtistLinks'
+import { FilmShelf } from './Films'
 import ArtistMark from './ArtistMark'
 import MusicEntry from './MusicEntry'
 import RecordStage from './RecordStage'
 import { album } from './perfectly-innocent/record'
 
 const albums = [album]
-const title = 'Albums · TAO HAI'
-const description = 'Listen to TAO HAI’s albums, read the lyrics and explore the liner notes.'
+const title = 'Albums & Films · TAO HAI'
+const description = 'Listen to TAO HAI’s albums, read the lyrics and watch the music videos for MOTEL 419.'
 const images = [album.cover]
 
 export const metadata: Metadata = {
@@ -56,6 +57,7 @@ export default function MusicIndex() {
             </li>
           ))}
         </ul>
+        <FilmShelf album={album} />
       </main>
     </div></MusicEntry>
   )

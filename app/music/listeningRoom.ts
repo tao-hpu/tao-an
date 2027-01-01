@@ -17,6 +17,7 @@ export type RoomActions = {
   landed: (index: number) => void
   lift: () => void
   inspect: () => void
+  watch: (index: number) => void
   stopFilm: () => void
   dial: () => void
 }

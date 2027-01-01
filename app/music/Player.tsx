@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import ArtistLinks from './ArtistLinks'
+import { useFilms, WatchFilm, type Film } from './Films'
 import { desktopRoom } from './arrival'
 import ArtistMark from './ArtistMark'
 import { Camera, Extension } from './RoomControls'
@@ -22,6 +23,7 @@ type Song = {
   print?: string
   alt: string
   audio: string
+  film?: Film
   chapters: { at: number; name: string; visual?: 'film' | PrintKind }[]
   recording: { previewStart: number; lines: Line[]; wave: number[] }
 }
@@ -262,6 +264,7 @@ export default function Player({ album, initialTrack, initialRoom = false }: {
   const [desktop, setDesktop] = useState(false)
   const [modeled, setModeled] = useState(false)
   const [panel, setPanel] = useState<'notes' | 'lyrics' | 'tracks' | null>(null)
+  const films = useFilms(album, stop)
   const canEnter = desktop && modeled
   const room = canEnter && wantsRoom
   useEffect(() => {
@@ -273,7 +276,7 @@ export default function Player({ album, initialTrack, initialRoom = false }: {
     return () => media.removeEventListener('change', update)
   }, [])
   useEffect(() => {
-    if (!room) return
+    if (!room || films.active) return
     function escape(e: KeyboardEvent) {
       if (e.key === 'Escape') {
         if (panel) setPanel(null)
@@ -282,7 +285,7 @@ export default function Player({ album, initialTrack, initialRoom = false }: {
     }
     document.addEventListener('keydown', escape)
     return () => document.removeEventListener('keydown', escape)
-  }, [room, panel])
+  }, [room, panel, films.active])
 
   const { tracks } = album
   const [index, setIndex] = useState(() => Math.max(0, tracks.findIndex(s => s.slug === initialTrack)))
@@ -487,8 +490,11 @@ export default function Player({ album, initialTrack, initialRoom = false }: {
             <a className="album-back" href="/music?view=albums"><span aria-hidden="true">← </span>Albums</a>
             {sections.map(s => <a key={s.id} href={'#' + s.id} aria-current={s.id === section ? 'location' : undefined}>{s.label}</a>)}
           </>}
+          {tracks.some(track => track.film) && <button className="film-nav" aria-haspopup="dialog"
+            onClick={() => films.open('chapters')}>Films</button>}
         </nav>
       </header>
+      {films.dialog}
       {room && phone && <Extension close={() => setPhone(false)} connect={callRoom} />}
       <main className="wrap" id="main">
         <section id="listen" aria-label={album.title}>
@@ -500,7 +506,7 @@ export default function Player({ album, initialTrack, initialRoom = false }: {
           </div>
           <div className="artwork">
             <VinylViewer album={album} index={index} turning={advancing || cuing} still={still} room={room} cameraMode={room ? camera : 'fixed'} onReady={setModeled}
-              actions={{ toggle, dial: () => setPhone(true), stopFilm: () => setCamera('fixed'), select: selectTrack, landed, lift: () => { if (audio.current && !audio.current.paused) start() }, inspect: () => switchRoom(false),
+              actions={{ toggle, dial: () => setPhone(true), stopFilm: () => setCamera('fixed'), select: selectTrack, watch: films.open, landed, lift: () => { if (audio.current && !audio.current.paused) start() }, inspect: () => switchRoom(false),
                 elapsed: () => audio.current?.currentTime ?? 0,
                 progress: () => (audio.current?.currentTime ?? 0) / duration, seek: ratio => seek(duration * ratio) }}
               inCut={!!inCut} half={!!half} pause={stop}>
@@ -528,6 +534,7 @@ export default function Player({ album, initialTrack, initialRoom = false }: {
           </div>
           <div className="info">
             {room && <h2 className="tracks-heading">Tracks</h2>}
+            {song.film && <WatchFilm title={song.title} film={song.film} watch={() => films.open(index)} />}
             <ol className="tracklist" aria-label="Tracks">
               {tracks.map((track, i) => (
                 <li key={track.slug}>
